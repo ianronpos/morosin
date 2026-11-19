@@ -33,7 +33,7 @@ def create(session: Session, creator_id: int, trip_id: int, data: PaymentCreate)
             
     payment = Payment(
         **data.model_dump(),  
-        creator_id=creator_id, 
+        created_by=creator_id, 
         trip_id=trip_id
     )        
     

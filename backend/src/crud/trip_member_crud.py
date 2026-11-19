@@ -3,12 +3,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from entities import TripMember
-from .exceptions import TripMemberCreateException, UserNotInTrip
+from .exceptions import TripMemberCreateException, UserNotInTrip, TripMemberNotFound
+from schema.user_schema import UserLogued
+from schema.trip_member_schema import TripMemberOut
 
 import logging 
 logger = logging.getLogger(__name__)
 
-def create_trip_member(session: Session, user_id: int, trip_id: int) -> TripMember: 
+def create_trip_member(session: Session, user_id: int, trip_id: int) -> TripMemberOut: 
     trip_member = TripMember(user_id=user_id, trip_id = trip_id)
     try: 
         session.add(trip_member)
@@ -20,17 +22,18 @@ def create_trip_member(session: Session, user_id: int, trip_id: int) -> TripMemb
 def get_trip_member(session: Session, trip_id: int, user_id: int)-> TripMember: 
     trip_member = session.execute(select(TripMember).where(TripMember.trip_id==trip_id, TripMember.user_id==user_id)).scalar_one_or_none()
     if trip_member is None: 
-        raise UserNotInTrip(user_id, trip_id)
+        raise TripMemberNotFound(user_id, trip_id)
     return trip_member
 
 def delete_trip_member(session: Session, trip_member_id: int) -> None: 
     session.execute(delete(TripMember).where(TripMember.trip_member_id==trip_member_id))
     session.commit()
 
-def check_user_in_trip(session: Session, user_id: int, trip_id: int) -> bool: 
+def check_user_in_trip(session: Session, user_id: int, trip_id: int) -> TripMember: 
     res = session.execute(select(TripMember).where(TripMember.user_id==user_id, TripMember.trip_id==trip_id)).scalar_one_or_none()
     if res is None: 
         raise UserNotInTrip(user_id, trip_id) 
+    return res
 
 def share_a_trip(session: Session, user_id1: int, user_id2: int) -> bool: 
     res1 = session.execute(select(TripMember.trip_id).where(TripMember.user_id==user_id1)).scalars().all()

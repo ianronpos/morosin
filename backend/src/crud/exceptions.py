@@ -124,7 +124,7 @@ class PaymentNotFound(NotFoundError):
     def __init__(self, resource_id):
         super().__init__(resource_id)
 
-class PaymentDifferentCreatorException  (AppException): 
+class PaymentDifferentCreatorException(AppException): 
     resource = "Payment" 
     def __init__(self, user_id, payment_id):
         super().__init__(f"El usuario {user_id}, no es el creador del pago {payment_id}")

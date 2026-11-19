@@ -1,12 +1,15 @@
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.orm import Session 
 from sqlalchemy import select
+import logging
+
 from entities import Trip, User, TripMember
 from .auth import get_current_user
 from database import get_session
 from crud.trip_crud import get_trip
 from crud.exceptions import TripNotFound
-import logging
+from schema.user_schema import UserLogued
+from crud.trip_member_crud import check_user_in_trip
 
 logger = logging.getLogger(__name__)
 
@@ -34,3 +37,11 @@ def get_trip_if_member(
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="The user is not in the trip")
 
     return trip
+
+
+def require_trip_member(
+    trip_id: int,
+    user: UserLogued = Depends(get_current_user),
+    session: Session = Depends(get_session),
+) -> TripMember:
+    return check_user_in_trip(session, user.user_id, trip_id)

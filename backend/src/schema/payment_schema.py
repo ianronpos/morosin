@@ -8,6 +8,7 @@ class PaymentBase(BaseModel):
 class PaymentSummary(PaymentBase):  
     model_config = ConfigDict(from_attributes=True)
 
+    trip_id: int
     payment_id: int
     created_by: int 
     paid_by: int

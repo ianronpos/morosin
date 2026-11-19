@@ -8,6 +8,8 @@ from .utils import auth_user
 
 logger = logging.getLogger(__name__)
 
+# Mirar si el exception usernotintrip va como 403 o 404 
+
 @pytest.mark.parametrize(
     "trip_member, expected_status", [
         (TripMemberCreate(trip_id=6), 201), 
@@ -31,8 +33,6 @@ def test_create_tripmember(auth_user: dict, client: TestClient, trip_member: Tri
 )
 def test_get_tripmember(auth_user:dict,  client: TestClient, user_id: int, trip_id: int, expected_status: int): 
     get = client.get(f"/api/trip-member/{trip_id}/members/{user_id}", headers=auth_user)
-
-    logger.info(get.json())
 
     assert get.status_code == expected_status
 

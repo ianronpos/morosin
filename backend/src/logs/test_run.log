@@ -1,70 +1,18 @@
-17-11-2026 20:26:44:INFO:Valor devuelto False
-17-11-2026 20:26:44:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:44:INFO:HTTP Request: POST http://testserver/api/trip/ "HTTP/1.1 201 Created"
-17-11-2026 20:26:44:INFO:{'trip_name': 'create_test_1', 'currency': 'EUR', 'start_date': '2026-07-19T00:00:00', 'end_date': '2026-07-22T00:00:00', 'trip_id': 24, 'creator_id': 1}
+19-11-2026 22:49:57:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+19-11-2026 22:49:57:INFO:Valor del payment a crear "Payment(payment_id=None, paid_by=1, trip_id=1, 
+        created_by=1, amount=200, name=Test payment create 1, description=None)
 
-17-11-2026 20:26:44:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:44:INFO:HTTP Request: POST http://testserver/api/trip/ "HTTP/1.1 401 Unauthorized"
-17-11-2026 20:26:44:INFO:{'detail': 'Tienes que ser el creador del viaje a crear'}
-
-17-11-2026 20:26:45:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:45:INFO:HTTP Request: POST http://testserver/api/trip/ "HTTP/1.1 422 Unprocessable Content"
-17-11-2026 20:26:45:INFO:{'detail': 'La actividad no puede finalizar antes de comenzar, F.inicio: 2026-07-19 00:00:00, F.fin: 2026-07-01 00:00:00'}
-
-17-11-2026 20:26:45:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:45:INFO:HTTP Request: POST http://testserver/api/trip/ "HTTP/1.1 422 Unprocessable Content"
-17-11-2026 20:26:45:INFO:{'detail': 'La actividad no puede finalizar antes de comenzar, F.inicio: 2026-07-19 00:00:00, F.fin: 2026-07-01 00:00:00'}
-
-17-11-2026 20:26:45:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:45:INFO:HTTP Request: GET http://testserver/api/trip/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:45:INFO:{'trip_name': 'Bilbao', 'currency': 'EUR', 'start_date': None, 'end_date': None, 'trip_id': 1, 'creator_id': 1}
-
-17-11-2026 20:26:45:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:45:INFO:HTTP Request: GET http://testserver/api/trip/200 "HTTP/1.1 404 Not Found"
-17-11-2026 20:26:45:INFO:{'detail': 'Trip not found'}
-
-17-11-2026 20:26:46:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:46:INFO:HTTP Request: GET http://testserver/api/trip/8 "HTTP/1.1 401 Unauthorized"
-17-11-2026 20:26:46:INFO:{'detail': 'The user is not in the trip'}
-
-17-11-2026 20:26:46:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:46:INFO:HTTP Request: GET http://testserver/api/trip/me/all "HTTP/1.1 200 OK"
-17-11-2026 20:26:46:INFO:ids devueltos: [1, 2, 3, 4]
-
-17-11-2026 20:26:46:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:46:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:46:INFO:HTTP Request: GET http://testserver/api/trip/me/all "HTTP/1.1 404 Not Found"
-17-11-2026 20:26:47:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: PATCH http://testserver/api/trip/update/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: PATCH http://testserver/api/trip/update/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: PATCH http://testserver/api/trip/update/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:47:INFO:HTTP Request: PATCH http://testserver/api/trip/update/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:48:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:48:INFO:HTTP Request: PATCH http://testserver/api/trip/update/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:48:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:48:INFO:HTTP Request: PATCH http://testserver/api/trip/update/2 "HTTP/1.1 422 Unprocessable Content"
-17-11-2026 20:26:48:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:48:INFO:HTTP Request: PATCH http://testserver/api/trip/update/3 "HTTP/1.1 422 Unprocessable Content"
-17-11-2026 20:26:48:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:48:INFO:HTTP Request: PATCH http://testserver/api/trip/update/4 "HTTP/1.1 422 Unprocessable Content"
-17-11-2026 20:26:49:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:49:INFO:HTTP Request: PATCH http://testserver/api/trip/update/4 "HTTP/1.1 422 Unprocessable Content"
-17-11-2026 20:26:49:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:49:INFO:HTTP Request: PATCH http://testserver/api/trip/update/5 "HTTP/1.1 403 Forbidden"
-17-11-2026 20:26:49:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:49:INFO:HTTP Request: PATCH http://testserver/api/trip/update/80 "HTTP/1.1 404 Not Found"
-17-11-2026 20:26:49:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:49:INFO:HTTP Request: DELETE http://testserver/api/trip/delete/1 "HTTP/1.1 200 OK"
-17-11-2026 20:26:49:INFO:Respuesta del borrado: None
-17-11-2026 20:26:49:INFO:Codigo de respuesta: 200
-17-11-2026 20:26:50:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:50:INFO:HTTP Request: DELETE http://testserver/api/trip/delete/20 "HTTP/1.1 404 Not Found"
-17-11-2026 20:26:50:INFO:Respuesta del borrado: {'deatail': 'Trip con id=20 no encontrado'}
-17-11-2026 20:26:50:INFO:Codigo de respuesta: 404
-17-11-2026 20:26:50:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
-17-11-2026 20:26:50:INFO:HTTP Request: DELETE http://testserver/api/trip/delete/7 "HTTP/1.1 403 Forbidden"
-17-11-2026 20:26:50:INFO:Respuesta del borrado: {'deatail': "el Trip  'el 1, no es el creador'"}
-17-11-2026 20:26:50:INFO:Codigo de respuesta: 403
+19-11-2026 22:49:57:INFO:HTTP Request: POST http://testserver/api/trip/1/payment "HTTP/1.1 201 Created"
+19-11-2026 22:49:57:INFO:respuesta del servidor a la peticion: {'trip_id': 1, 'payment_id': 9, 'created_by': 1, 'paid_by': 1, 'amount': 200, 'name': 'Test payment create 1'}
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/trip/2/payment "HTTP/1.1 403 Forbidden"
+19-11-2026 22:49:58:INFO:respuesta del servidor a la peticion: {'deatail': "el TripMember  '2 no esta en el viaje 2'"}
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/trip/1000/payment "HTTP/1.1 403 Forbidden"
+19-11-2026 22:49:58:INFO:respuesta del servidor a la peticion: {'deatail': "el TripMember  '1 no esta en el viaje 1000'"}
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/trip/1/payment "HTTP/1.1 422 Unprocessable Content"
+19-11-2026 22:49:58:INFO:respuesta del servidor a la peticion: {'detail': [{'type': 'greater_than', 'loc': ['body', 'amount'], 'msg': 'Input should be greater than 0', 'input': -1, 'ctx': {'gt': 0}}]}
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/auth/login "HTTP/1.1 200 OK"
+19-11-2026 22:49:58:INFO:HTTP Request: POST http://testserver/api/trip/1/payment "HTTP/1.1 422 Unprocessable Content"
+19-11-2026 22:49:58:INFO:respuesta del servidor a la peticion: {'detail': [{'type': 'greater_than', 'loc': ['body', 'amount'], 'msg': 'Input should be greater than 0', 'input': 0, 'ctx': {'gt': 0}}]}
