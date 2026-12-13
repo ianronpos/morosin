@@ -26,12 +26,24 @@ def test_create_payment(auth_user: dict, client: TestClient, data, expected_stat
 
     assert response.status_code == expected_status
 
-"""
 @pytest.mark.parametrize(
-    "data, expected_status",[
-        ({"payment_id": }, 200)
+    "data, trip_id, expected_status",[
+        ({"payment_id": 1, "paid_by": 2}, 1, 200), 
+        ({"payment_id": 1, "amount": 1000,}, 1, 200),
+        ({"payment_id": 1, "name": "Test patch update name"}, 1, 200),
+        ({"payment_id": 1, "description": "Test patch update description"}, 1, 200),
+        ({"payment_id": 7, "description": None}, 1, 200)
     ]
 )
-def test_update_payment(auth_user: dict, client: TestClient, data: dict, trip_id: int, expected_status: int): 
-    pass
-"""
+def test_update_payment(
+    auth_user: dict,
+    client: TestClient, 
+    data: dict, 
+    trip_id: int, 
+    expected_status: int
+): 
+    response = client.patch(f"/api/trip/{trip_id}/payment/{data['payment_id']}", headers=auth_user, json=data)
+
+    logger.info(f"Test update, respuesta del servidor: {response.json()}")
+
+    assert response.status_code == expected_status

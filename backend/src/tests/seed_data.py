@@ -93,6 +93,13 @@ def seed_payment(session: Session, trip_member: list[int]):
         new  = payment.create(session, 1, 1, PaymentCreate(paid_by=1, amount=random.randint(0,256), name=f"Pago {i}")) 
         payments.append(new)
 
+    payments.append(payment.create(
+        session, 1, 1,
+        PaymentCreate(
+            paid_by=1, amount=10000, name="test name", description="seed data with description not null" 
+        )
+    ))
+
     for i in range (0,1): 
         new  = payment.create(session, 2, 1, PaymentCreate(paid_by=2, amount=random.randint(0,256), name=f"Pago {i}"))
         payments.append(new)

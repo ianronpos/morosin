@@ -26,18 +26,19 @@ def create_payment(
 ): 
     return payment.create(session, user.user_id, trip_id, data)
 
-@router.patch("/trip/{trip_id}/payment", response_model=PaymentSummary, status_code=status.HTTP_200_OK)
+@router.patch("/trip/{trip_id}/payment/{payment_id}", response_model=PaymentSummary, status_code=status.HTTP_200_OK)
 def update_payment(
     trip_id: int, 
+    payment_id: int, 
     data: PaymentUpdate, 
     user: UserLogued = Depends(get_current_user), 
     session: Session = Depends(get_session),
 ): 
     # Check if the user is the owner
-    payment.check_creator(session, user.user_id, trip_id, data.payment_id) 
+    payment.check_creator(session, user.user_id, trip_id, payment_id) 
 
     #Update and return Payment
-    return payment.update_payment(session, PaymentUpdate)
+    return payment.update_payment(session, payment_id, PaymentUpdate)
 
 @router.get("trip/{trip_id}/payment/{payment_id}", response_model=PaymentSummary, status_code=status.HTTP_200_OK) 
 def get_payment(

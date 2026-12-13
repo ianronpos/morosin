@@ -41,15 +41,15 @@ def create(session: Session, creator_id: int, trip_id: int, data: PaymentCreate)
     session.commit()
     return payment
         
-def update_payment(session: Session, data: PaymentUpdate) -> Payment: 
+def update_payment(session: Session, payment_id:int, data: PaymentUpdate) -> Payment: 
     values = data.model_dump(exclude_unset=True)
-    if not values: 
+    if not values: # Revisar por que puede ser que no entre nunca aqui ya que el payment_id es obligatorio 
         return  # No hay nada que actualizar
 
-    payment = session.get(Payment, data.payment_id)
+    payment = session.get(Payment, payment_id)
 
     if payment is None: 
-        raise PaymentNotFound(data.payment_id)
+        raise PaymentNotFound(payment_id)
     
     for name, value in values.items(): 
         setattr(payment, name,  value)

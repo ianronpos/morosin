@@ -31,6 +31,6 @@ class PaymentCreate(PaymentBase):
 class PaymentUpdate(PaymentBase): 
     payment_id: int
     paid_by: int | None = None
-    amount: int | None = None 
+    amount: int | None = Field(gt=0, default=None)
     name: str | None = None 
     description: str | None = None 
