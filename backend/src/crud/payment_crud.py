@@ -7,8 +7,8 @@ from collections import defaultdict
 from .exceptions import (
     PaymentHaveDependencyError,
     PaymentNotFound,
-    TripMemberNotFound,
-    PaymentDifferentCreatorException
+    PaymentDifferentCreatorException,
+    PaymentInvalidFormat
 )
 from .trip_member_crud import check_user_in_trip
 from schema.payment_schema import PaymentUpdate, PaymentCreate
@@ -26,10 +26,8 @@ def get_by_id(session: Session, payment_id: int) -> Payment:
         
 def create(session: Session, creator_id: int, trip_id: int, data: PaymentCreate) -> Payment: 
     # Check users in the trip
-    if not check_user_in_trip(session, creator_id, trip_id): 
-        raise TripMemberNotFound(trip_id, creator_id)
-    if not check_user_in_trip(session, data.paid_by, trip_id): 
-        raise TripMemberNotFound(trip_id, data.paid_by)
+    check_user_in_trip(session, trip_id, creator_id) 
+    check_user_in_trip(session, trip_id, data.paid_by) 
             
     payment = Payment(
         **data.model_dump(),  
@@ -41,20 +39,28 @@ def create(session: Session, creator_id: int, trip_id: int, data: PaymentCreate)
     session.commit()
     return payment
         
-def update_payment(session: Session, payment_id:int, data: PaymentUpdate) -> Payment: 
+def update_payment(session: Session, trip_id: int, payment_id:int, data: PaymentUpdate) -> Payment: 
     values = data.model_dump(exclude_unset=True)
-    if not values: # Revisar por que puede ser que no entre nunca aqui ya que el payment_id es obligatorio 
+    if not values: 
         return  # No hay nada que actualizar
 
     payment = session.get(Payment, payment_id)
 
     if payment is None: 
         raise PaymentNotFound(payment_id)
-    
+
     for name, value in values.items(): 
+        
+        # If paid_by is changed, check if the on the trip
+        if name == "paid_by": 
+            check_user_in_trip(session, trip_id, user_id=value)
+        
         setattr(payment, name,  value)
 
-    session.commit()
+    try: 
+        session.commit()
+    except IntegrityError as exc: 
+        raise PaymentInvalidFormat(str(exc))
     return payment
 
 def delete_payment(session: Session, payment_id: int) -> None: 
@@ -69,6 +75,8 @@ def get_balances(session: Session, trip_id: int) -> dict[int, int]:
     """
     Obtiene todos pagos del viaje y los devuelve en forma de diccionario [user_id, dueda]
     """
+
+    # FIXME: Revisar si debo de coger le payment o  payment split
     payments = session.execute(select(Payment.paid_by, Payment.amount).where(Payment.trip_id == trip_id)).all()
 
     balances: dict[int, int] = defaultdict(int) # Inicia todos los valores de las claves a 0
@@ -80,6 +88,9 @@ def get_balances(session: Session, trip_id: int) -> dict[int, int]:
 def check_creator(session: Session, user_id: int, trip_id: int, payment_id: int): 
     payment = session.get(Payment, payment_id)
 
+    if payment is None: 
+        raise PaymentNotFound(payment_id)
+
     if payment.created_by != user_id: 
         raise PaymentDifferentCreatorException(user_id, payment_id)
 
@@ -88,6 +99,6 @@ def get_by_trip(session: Session, trip_id: int):
         select(Payment)
         .where(Payment.trip_id==trip_id)
         .order_by(Payment.createdAt.desc())
-    )
+    ).scalars().all()
 
-    return list(session.scalars(stmt).all())
+    return stmt

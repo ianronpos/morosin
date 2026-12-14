@@ -38,9 +38,9 @@ def update_payment(
     payment.check_creator(session, user.user_id, trip_id, payment_id) 
 
     #Update and return Payment
-    return payment.update_payment(session, payment_id, PaymentUpdate)
+    return payment.update_payment(session, trip_id, payment_id, data)
 
-@router.get("trip/{trip_id}/payment/{payment_id}", response_model=PaymentSummary, status_code=status.HTTP_200_OK) 
+@router.get("/trip/{trip_id}/payment/{payment_id}", response_model=PaymentSummary, status_code=status.HTTP_200_OK) 
 def get_payment(
     trip_id: int, 
     payment_id: int, 
@@ -49,15 +49,16 @@ def get_payment(
 ): 
     return  payment.get_by_id(session, payment_id)
 
-@router.get("trip/{trip_id}/payments", response_model=list[PaymentSummary], status_code=status.HTTP_200_OK)
+@router.get("/trip/{trip_id}/payments", response_model=list[PaymentSummary], status_code=status.HTTP_200_OK)
 def get_payments(
     trip_id: int, 
     user: UserLogued = Depends(get_current_user),
     session: Session = Depends(get_session),
 ): 
+    logger.info(f"User: {user.user_id} is getting all payments from trip {trip_id}")
     return payment.get_by_trip(session, trip_id)
 
-@router.delete("trip/{trip_id}/payment/{payment_id}",  status_code=status.HTTP_200_OK)
+@router.delete("/trip/{trip_id}/payment/{payment_id}",  status_code=status.HTTP_200_OK)
 def delete_payment( 
     trip_id: int, 
     payment_id: int, 

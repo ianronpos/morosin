@@ -29,8 +29,9 @@ def delete_trip_member(session: Session, trip_member_id: int) -> None:
     session.execute(delete(TripMember).where(TripMember.trip_member_id==trip_member_id))
     session.commit()
 
-def check_user_in_trip(session: Session, user_id: int, trip_id: int) -> TripMember: 
+def check_user_in_trip(session: Session, trip_id: int, user_id: int) -> TripMember:
     res = session.execute(select(TripMember).where(TripMember.user_id==user_id, TripMember.trip_id==trip_id)).scalar_one_or_none()
+
     if res is None: 
         raise UserNotInTrip(user_id, trip_id) 
     return res

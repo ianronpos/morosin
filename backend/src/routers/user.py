@@ -12,6 +12,7 @@ import logging
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/user", tags=["user"])
 
+# TODO: Revisar que un usuario no puedo modificar valores como el username = None
 
 @router.get("/me", response_model=UserOut, status_code=status.HTTP_200_OK)
 def get_user(

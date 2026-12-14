@@ -37,7 +37,7 @@ def create_default_trips(session):
         trip1 = create_trip(session, TripCreate(trip_name="Bilbao", creator_id=1, currency="EUR")).trip_id
         trips.append(trip1)
         trip2 = create_trip(session, 
-                            TripCreate(trip_name="Sevilla", creator_id=1, 
+                            TripCreate(trip_name="Sevilla", creator_id=2, 
                                        currency="EUR", start_date=datetime(year=2027, month=1, day=27))).trip_id
         trips.append(trip2)
         trip3 = create_trip(session, 
@@ -101,7 +101,7 @@ def seed_payment(session: Session, trip_member: list[int]):
     ))
 
     for i in range (0,1): 
-        new  = payment.create(session, 2, 1, PaymentCreate(paid_by=2, amount=random.randint(0,256), name=f"Pago {i}"))
+        new  = payment.create(session, 2, 2, PaymentCreate(paid_by=2, amount=random.randint(0,256), name=f"Pago {i}"))
         payments.append(new)
                     
     return payments
