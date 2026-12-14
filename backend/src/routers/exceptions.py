@@ -71,15 +71,17 @@ def have_no_trip_error_handler(request: Request, exc: HaveNoTrips):
     )
 
 # TripMember Error handler 
-def not_in_trip_error_handler(request: Request, exc: UserNotInTrip): 
-    return JSONResponse(
-        status_code=status.HTTP_403_FORBIDDEN, 
-        content={"detail": str(exc)}
-    )
+
 
 # Payment Error handler 
 def difference_creator_error_handler(request: Request, exc: PaymentDifferentCreatorException):
     return JSONResponse(
         status_code=status.HTTP_403_FORBIDDEN,
+        content={"detail": str(exc)}
+    )
+
+def payment_invalid_format_error_handler(request: Request, exc: PaymentInvalidFormat): 
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, 
         content={"detail": str(exc)}
     )

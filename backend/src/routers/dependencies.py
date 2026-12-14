@@ -38,10 +38,10 @@ def get_trip_if_member(
 
     return trip
 
-
+    
 def require_trip_member(
     trip_id: int,
     user: UserLogued = Depends(get_current_user),
     session: Session = Depends(get_session),
 ) -> TripMember:
-    return check_user_in_trip(session, user.user_id, trip_id)
+    return check_user_in_trip(session, trip_id, user.user_id)

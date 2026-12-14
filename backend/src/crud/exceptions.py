@@ -108,12 +108,16 @@ class TripMemberNotFound(NotFoundError):
     def __init__(self, trip_id,  user_id):
         super().__init__(f"{trip_id} user_id={user_id}")
 
-class UserNotInTrip(ForbiddenException): 
+class UserNotInTrip(NotFoundError): 
     resource = "TripMember"
     def __init__(self, user_id, trip_id):
         super().__init__(f"{user_id} no esta en el viaje {trip_id}")
 
 # Payment exceptions
+class PaymentInvalidFormat(AppException): 
+    def __init__(self, msg: str):
+        super().__init__(msg)
+
 class PaymentHaveDependencyError(DependencyError): 
     resource = "Payment"
     def __init__(self, resource_id):
@@ -128,3 +132,7 @@ class PaymentDifferentCreatorException(AppException):
     resource = "Payment" 
     def __init__(self, user_id, payment_id):
         super().__init__(f"El usuario {user_id}, no es el creador del pago {payment_id}")
+
+class InconsistenceBalanceError(AppException): 
+    def __init__(self, trip_id):
+        super().__init__(f"Existe inconsistencias en el balance del viaje {trip_id}, revisen las cuentas")

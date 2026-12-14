@@ -31,6 +31,8 @@ app.add_exception_handler(HaveNoTrips, exceptions.have_no_trip_error_handler)
 
 # Payment exception handler 
 app.add_exception_handler(PaymentDifferentCreatorException, exceptions.difference_creator_error_handler)
+app.add_exception_handler(PaymentInvalidFormat, exceptions.payment_invalid_format_error_handler)
+
 
 app.include_router(user.router)
 app.include_router(auth.router)
