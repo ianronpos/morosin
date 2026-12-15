@@ -2,7 +2,7 @@ from decimal import Decimal
 from sqlalchemy.orm import Session
 from crud.payment_crud import get_balances
 from services.debt_algorithms import settle_debts, settle_group
-from crud.exceptions import InconsistentBalancesError
+from crud.exceptions import InconsistenceBalanceError
 
 MAX_EXACT_PEOPLE = 18
 
@@ -20,7 +20,7 @@ def calcula_deudas(session: Session, trip_id: int) -> list[dict]:
 
     # 3) Validar la invariante de conservación del dinero
     if sum(balances.values()) != 0:
-        raise InconsistentBalancesError(trip_id)
+        raise InconsistenceBalanceError(trip_id)
 
     # 4) Calcular transferencias en céntimos
     if len(balances) <= MAX_EXACT_PEOPLE:

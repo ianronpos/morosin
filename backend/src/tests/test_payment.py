@@ -12,11 +12,11 @@ logger = logging.getLogger(__name__)
 
 @pytest.mark.parametrize(
     "data, expected_status",  [
-        ({"trip_id": 1, "paid_by": 1, "amount": 200, "name": "Test payment create 1"}, 201),
-        ({"trip_id": 1, "paid_by": 200, "amount": 400, "name": "Test Payment create 2"}, 404), # Invalid paid_by 
-        ({"trip_id": 1000, "paid_by": 1, "amount": 200, "name": "Test Payment create 3"}, 404), # Invalid trip_id
-        ({"trip_id": 1, "paid_by": 1, "amount": -1, "name": "Test Payment create 5"}, 422), # Negative amount  
-        ({"trip_id": 1, "paid_by": 1, "amount": 0, "name": "Test Payment create 6"}, 422), # amount = 0
+        ({"trip_id": 1, "paid_by": 1, "amount": 200, "name": "Test payment create 1", "participants": [1]}, 201),
+        ({"trip_id": 1, "paid_by": 200, "amount": 400, "name": "Test Payment create 2", "participants": [1]}, 404), # Invalid paid_by 
+        ({"trip_id": 1000, "paid_by": 1, "amount": 200, "name": "Test Payment create 3", "participants": [1]}, 404), # Invalid trip_id
+        ({"trip_id": 1, "paid_by": 1, "amount": -1, "name": "Test Payment create 5", "participants": [1]}, 422), # Negative amount  
+        ({"trip_id": 1, "paid_by": 1, "amount": 0, "name": "Test Payment create 6", "participants": [1]}, 422), # amount = 0
     ]
 )
 def test_create_payment(auth_user: dict, client: TestClient, data, expected_status: int):

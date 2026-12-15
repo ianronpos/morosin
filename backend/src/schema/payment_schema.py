@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from  datetime import datetime
 from .payment_split_schema import PaymentSplitOut
 
@@ -18,7 +18,12 @@ class PaymentSummary(PaymentBase):
 class PaymentOut(PaymentSummary): 
     description: str | None
     createdAt: datetime
-    splits: list[PaymentSplitOut] = []
+    participants: list[int] = []
+
+    @field_validator("participants", mode="before")
+    @classmethod
+    def splits_to_id(cls, v): 
+        return [s.user_id if hasattr(s, "user_id") else s for s in v]
 
 class PaymentCreate(PaymentBase): 
     # The created_by field is taken from the user 
@@ -26,7 +31,14 @@ class PaymentCreate(PaymentBase):
     amount: int  = Field(gt=0) 
     name: str
     description: str | None = None 
-
+    participants: list[int] = Field(min_length=1)
+    
+    @field_validator("participants")
+    @classmethod
+    def unique_participants(cls, v): 
+        if len(set(v)) != len(v): 
+            raise ValueError("Hay participantes repetidos")
+        return v
 
 class PaymentUpdate(PaymentBase): 
     paid_by: int | None = None

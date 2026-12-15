@@ -1,6 +1,6 @@
 from database import Base 
 from datetime import datetime 
-from sqlalchemy import ForeignKey, func, Float, String, Text
+from sqlalchemy import ForeignKey, func, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 class Payment(Base): 
@@ -10,9 +10,9 @@ class Payment(Base):
     paid_by: Mapped[int] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"))
     trip_id: Mapped[int] = mapped_column(ForeignKey("trip.trip_id", ondelete="CASCADE"))
     created_by: Mapped[int] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"))
-    amount: Mapped[int] = mapped_column(Float())
+    amount: Mapped[int] = mapped_column(Integer)  # En centimos
     name: Mapped[str] = mapped_column(String(255))
-    description: Mapped[Text] = mapped_column(Text, nullable=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
     createdAt: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

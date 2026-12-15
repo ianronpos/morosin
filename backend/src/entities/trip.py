@@ -20,7 +20,7 @@ class Trip(Base):
 
     trip: Mapped[list["TripMember"]] = relationship(back_populates="trips")
 
-    payment_trip: Mapped["Payment"] = relationship(back_populates="payment_trip")
+    payment_trip: Mapped[list["Payment"]] = relationship(back_populates="payment_trip")
 
     def __repr__(self):
         return (f"Trip(trip_id={self.trip_id}, tripName={self.trip_name}, creatorId={self.creator_id}, "

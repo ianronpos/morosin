@@ -22,7 +22,7 @@ def get_session_override():
         transaction.rollback()
         connection.close()
 
-from .seed_data import seed_user, seed_trips, seed_trip_member, seed_payment
+from .seed_data import seed_database
 app.dependency_overrides[get_session] = get_session_override
 
 def database_is_empty(server_engine, name: str = "morosin_test") -> bool:
@@ -45,10 +45,7 @@ def setUp_database():
             session = LocalSession()
     
             Base.metadata.create_all(bind=test_engine)
-            users = seed_user(session)
-            trip_and_creators = seed_trips(session, users)
-            trip_members = seed_trip_member(session, users, trip_and_creators[0], trip_and_creators[1])
-            payments = seed_payment(session, trip_members) 
+            seed_database(session)
             logger.info("Database successfully create, and seed data loaded")
             session.commit()
             session.close()

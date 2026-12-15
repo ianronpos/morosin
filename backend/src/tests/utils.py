@@ -11,7 +11,7 @@ LocalSession = sessionmaker(bind=test_engine, autoflush=False)
 
 @pytest.fixture()
 def auth_user(client) -> dict: 
-    user_update = UserLogin(user_name="Tester", password="ianronco2006")
+    user_update = UserLogin(user_name="Tester", password="peepoclown")
 
     response = client.post("/api/auth/login", json=user_update.model_dump())
 

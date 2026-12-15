@@ -37,6 +37,8 @@ def update_payment(
     # Check if the user is the owner
     payment.check_creator(session, user.user_id, trip_id, payment_id) 
 
+    logger.info('\n, el patch comprueba el creador')
+
     #Update and return Payment
     return payment.update_payment(session, trip_id, payment_id, data)
 

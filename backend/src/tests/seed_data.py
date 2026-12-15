@@ -1,107 +1,161 @@
-from faker import Faker
+"""
+Datos de prueba para la base de datos de test.
+
+El seed es determinista (semillas fijas para Faker y random), así que los ids
+generados son siempre los mismos en una BD recién creada. Los tests dependen
+de esos ids, resumidos aquí:
+
+Usuarios
+    1  Tester   (tester@gmail.com)   contraseña: PASSWORD
+    2  Tester2  (tester2@gmail.com)  contraseña: PASSWORD
+    3+ usuarios aleatorios. Ninguno pertenece a los viajes 1-4.
+
+Viajes
+    1  Bilbao     creador 1, miembros [1, 2]
+    2  Sevilla    creador 2, miembros [2]          (Tester NO es miembro)
+    3  Interrail  creador 1, miembros [1]          (solo end_date)
+    4  San Jose   creador 1, miembros [1]          (2025-06-02 -> 2025-06-06)
+    5-11          creador aleatorio (nunca 1 ni 2), con miembros aleatorios.
+                  Tester no es miembro de ninguno. No existe el viaje 12+.
+
+Pagos
+    1-7   viaje 1, creados y pagados por Tester. El 7 tiene descripción.
+    8     viaje 2, creado por Tester2.
+    9-51  viajes 5-11, aleatorios.
+    52    viaje 1, creado por Tester2 (Tester no puede borrarlo).
+"""
+import logging
 import random
 from datetime import datetime
-from sqlalchemy.orm import Session 
-from sqlalchemy import select
 
-from crud.user_crud import create_user
+from faker import Faker
+from sqlalchemy.orm import Session
+
+from crud import payment
 from crud.trip_crud import create_trip
 from crud.trip_member_crud import create_trip_member
-from crud import payment
-from schema.payment_schema import PaymentCreate
-from entities import User, TripMember
-from schema.trip_schema import TripCreate
+from crud.user_crud import create_user
 from routers.auth import get_hash_password
-import logging
+from schema.payment_schema import PaymentCreate
+from schema.trip_schema import TripCreate
 
 logger = logging.getLogger(__name__)
 
+SEED = 2006
+PASSWORD = "peepoclown"
+
+TESTER = 1
+TESTER2 = 2
+
+N_RANDOM_USERS = 40
+N_RANDOM_TRIPS = 7
+N_RANDOM_PAYMENTS = 43  # Pagos 9-51
+
 fake = Faker("es_ES")
 
-def seed_user(session: Session, n: int = 40): 
-    users = []
 
-    password = get_hash_password("ianronco2006")
-    users.append(create_user(session, "Tester", "tester@gmail.com", password).user_id)
-    users.append(create_user(session, "Tester2", "tester2@gmail.com", password).user_id)
-    for _ in range(n): 
-        user_name = fake.name()
-        email = fake.email()
-        user = create_user(session, user_name, email, password).user_id
-        users.append(user)
+def seed_users(session: Session, n: int = N_RANDOM_USERS) -> list[int]:
+    # Se hashea una sola vez: bcrypt es lento a propósito
+    password = get_hash_password(PASSWORD)
 
-    return users    
+    users = [
+        create_user(session, "Tester", "tester@gmail.com", password).user_id,
+        create_user(session, "Tester2", "tester2@gmail.com", password).user_id,
+    ]
+    assert users == [TESTER, TESTER2], "La BD de test no estaba vacía"
 
-def create_default_trips(session): 
-        trips = []
-        trip1 = create_trip(session, TripCreate(trip_name="Bilbao", creator_id=1, currency="EUR")).trip_id
-        trips.append(trip1)
-        trip2 = create_trip(session, 
-                            TripCreate(trip_name="Sevilla", creator_id=2, 
-                                       currency="EUR", start_date=datetime(year=2027, month=1, day=27))).trip_id
-        trips.append(trip2)
-        trip3 = create_trip(session, 
-                            TripCreate(trip_name="Interrail", creator_id=1, currency="EUR",
-                                       end_date=datetime(year=2027, month=8, day=15))).trip_id
-        trips.append(trip3)
-        trip4 = create_trip(session, 
-                            TripCreate(trip_name="San Jose", creator_id=1, currency="EUR", 
-                                       start_date=datetime(year=2025, month=6, day=2), end_date=datetime(year=2025, month=6, day=6)))
-        trips.append(trip4.trip_id)
+    for _ in range(n):
+        # unique evita choques con las restricciones UNIQUE de user_name y email
+        user = create_user(session, fake.unique.name(), fake.unique.email(), password)
+        users.append(user.user_id)
 
-        return trips
+    return users
 
-def seed_trips(session: Session, users: list[User], n: int = 7): 
-    trips = []
-    trip_creators = []
-    
-    trips = create_default_trips(session)
 
-    
-    for _ in range(n): 
-        name = fake.country()
-        creator_id = fake.random_element(users)
-        curr = "EUR"
-        trip_create = TripCreate(trip_name=name, creator_id=creator_id, currency=curr)
-        trip = create_trip(session, trip_create).trip_id
-        trips.append(trip)
+def seed_default_trips(session: Session) -> list[int]:
+    trips = [
+        TripCreate(trip_name="Bilbao", creator_id=TESTER, currency="EUR"),
+        TripCreate(trip_name="Sevilla", creator_id=TESTER2, currency="EUR",
+                   start_date=datetime(2027, 1, 27)),
+        TripCreate(trip_name="Interrail", creator_id=TESTER, currency="EUR",
+                   end_date=datetime(2027, 8, 15)),
+        TripCreate(trip_name="San Jose", creator_id=TESTER, currency="EUR",
+                   start_date=datetime(2025, 6, 2), end_date=datetime(2025, 6, 6)),
+    ]
+    trip_ids = [create_trip(session, t).trip_id for t in trips]
 
-        trip_creators.append((creator_id, trip))
+    # El creador ya se añade como miembro en create_trip
+    create_trip_member(session, TESTER2, trip_ids[0])
 
-    return (trips, trip_creators)
+    return trip_ids
 
-def seed_trip_member(session: Session, users: list[int], trips: list[int], creators: list[(int,int)]) -> list[int]:
-    
-    trip_member_ids = []
-    pairs = []      # los fijos de antes
 
-    pairs.append((2,1)) # Tester2 in trip 1 
+def seed_random_trips(session: Session, rng: random.Random, users: list[int],
+                      n: int = N_RANDOM_TRIPS) -> dict[int, list[int]]:
+    """Crea n viajes aleatorios y devuelve {trip_id: [miembros]}."""
+    # Tester y Tester2 quedan fuera para que los tests sepan exactamente en qué viajes están
+    pool = [u for u in users if u not in (TESTER, TESTER2)]
+    members: dict[int, list[int]] = {}
 
-    for u in users[3:-1]:
-        if (u, random.choice(trips)) not in creators: 
-            pairs.append((u, random.choice(trips)))
+    for _ in range(n):
+        creator, *others = rng.sample(pool, k=rng.randint(1, 5))
+        trip = create_trip(session, TripCreate(trip_name=fake.country(), creator_id=creator, currency="EUR"))
 
-    for user, trip in pairs: 
-        trip_member_ids.append(create_trip_member(session, user, trip).trip_member_id)
+        for user in others:
+            create_trip_member(session, user, trip.trip_id)
 
-    return trip_member_ids
+        members[trip.trip_id] = [creator, *others]
 
-def seed_payment(session: Session, trip_member: list[int]): 
-    payments = []
+    return members
 
-    for i in range(0, 6): 
-        new  = payment.create(session, 1, 1, PaymentCreate(paid_by=1, amount=random.randint(0,256), name=f"Pago {i}")) 
-        payments.append(new)
 
-    payments.append(payment.create(
-        session, 1, 1,
-        PaymentCreate(
-            paid_by=1, amount=10000, name="test name", description="seed data with description not null" 
-        )
-    ))
+def new_payment(session: Session, rng: random.Random, trip_id: int, created_by: int,
+                paid_by: int, participants: list[int], name: str, description: str | None = None):
+    data = PaymentCreate(
+        paid_by=paid_by,
+        amount=rng.randint(100, 20000),  # En céntimos: de 1 € a 200 €
+        name=name,
+        description=description,
+        participants=participants,
+    )
+    return payment.create(session, created_by, trip_id, data)
 
-    for i in range (0,1): 
-        new  = payment.create(session, 2, 2, PaymentCreate(paid_by=2, amount=random.randint(0,256), name=f"Pago {i}"))
-        payments.append(new)
-                    
-    return payments
+
+def seed_payments(session: Session, rng: random.Random, random_trips: dict[int, list[int]]) -> None:
+    trip1_members = [TESTER, TESTER2]
+
+    # 1-7: viaje 1, de Tester
+    for i in range(1, 7):
+        new_payment(session, rng, 1, TESTER, TESTER, trip1_members, f"Pago {i}")
+    new_payment(session, rng, 1, TESTER, TESTER, trip1_members, "Cena",
+                description="seed data with description not null")
+
+    # 8: viaje 2, de Tester2
+    new_payment(session, rng, 2, TESTER2, TESTER2, [TESTER2], "Entradas Alcázar")
+
+    # 9-51: viajes aleatorios
+    for i in range(N_RANDOM_PAYMENTS):
+        trip_id = rng.choice(list(random_trips))
+        members = random_trips[trip_id]
+        payer = rng.choice(members)
+        participants = rng.sample(members, k=rng.randint(1, len(members)))
+        new_payment(session, rng, trip_id, payer, payer, participants, f"Gasto {i + 1}")
+
+    # 52: viaje 1, de Tester2
+    p = new_payment(session, rng, 1, TESTER2, TESTER2, trip1_members, "Gasolina")
+    assert p.payment_id == 52, "Los ids de pagos no coinciden con los que esperan los tests"
+
+
+def seed_database(session: Session) -> None:
+    """Llena una BD vacía. Los ids solo son los esperados si las tablas son nuevas."""
+    Faker.seed(SEED)
+    fake.unique.clear()
+    rng = random.Random(SEED)
+
+    users = seed_users(session)
+    seed_default_trips(session)
+    random_trips = seed_random_trips(session, rng, users)
+    seed_payments(session, rng, random_trips)
+
+    logger.info("Seed loaded users=%s trips=%s payments=%s",
+                len(users), 4 + len(random_trips), 8 + N_RANDOM_PAYMENTS + 1)

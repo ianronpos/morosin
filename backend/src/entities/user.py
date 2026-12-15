@@ -12,17 +12,17 @@ class User(Base):
     password: Mapped[str] = mapped_column(String(255))
     createdAt: Mapped[datetime] = mapped_column(server_default=func.now())
 
-    trip: Mapped["Trip"] = relationship(back_populates="creator")
+    trip: Mapped[list["Trip"]] = relationship(back_populates="creator")
 
-    trip_member: Mapped["TripMember"] = relationship(back_populates="member")
+    trip_member: Mapped[list["TripMember"]] = relationship(back_populates="member")
 
-    payment_user: Mapped["Payment"] = relationship(back_populates="payment_user", foreign_keys="Payment.paid_by")
-    payment_creator: Mapped["Payment"] = relationship(back_populates=  "payment_creator", foreign_keys="Payment.created_by")
+    payment_user: Mapped[list["Payment"]] = relationship(back_populates="payment_user", foreign_keys="Payment.paid_by")
+    payment_creator: Mapped[list["Payment"]] = relationship(back_populates=  "payment_creator", foreign_keys="Payment.created_by")
 
-    payment_split: Mapped["PaymentSplit"] = relationship(
+    # passive_deletes="all": el ORM no toca los splits, la BD aplica el RESTRICT
+    payment_split: Mapped[list["PaymentSplit"]] = relationship(
         back_populates="user",
-        cascade="all, delete-orphan", 
-        passive_deletes=True
+        passive_deletes="all"
     )
 
     def __repr__(self) -> str:
