@@ -5,7 +5,7 @@ class PaymentSplitBase(BaseModel):
     user_id: int
 
 class PaymentSplitCreate(PaymentSplitBase): 
-    user_ids = list[int] = Field(min_length=1)
+    user_ids: list[int] = Field(min_length=1)
 
     @field_validator("user_ids")
     @classmethod

@@ -39,6 +39,7 @@ app.include_router(user.router)
 app.include_router(auth.router)
 app.include_router(trip.router)
 app.include_router(trip_member.router)
+app.include_router(trip_member.protected)
 app.include_router(payment.router)
 
 
