@@ -118,7 +118,7 @@ def get_balances(session: Session, trip_id: int) -> dict[int, int]:
 
     return dict(balances)
 
-def check_creator(session: Session, user_id: int, trip_id: int, payment_id: int): 
+def check_creator(session: Session, user_id: int, payment_id: int): 
     payment = session.get(Payment, payment_id)
 
     if payment is None: 

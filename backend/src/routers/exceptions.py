@@ -24,6 +24,12 @@ def integrity_error_handler(request: Request, exc: IntegrityError):
     )
 """
 
+def value_error_handler(request: Request, exc: ValueError): 
+    return JSONResponse(
+        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, 
+        content={"detail": str(exc) }
+    )
+
 def forbidden_error_handler(resquest: Request, exc: ForbiddenException): 
     return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN, 

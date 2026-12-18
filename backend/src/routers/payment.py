@@ -35,7 +35,7 @@ def update_payment(
     session: Session = Depends(get_session),
 ): 
     # Check if the user is the owner
-    payment.check_creator(session, user.user_id, trip_id, payment_id) 
+    payment.check_creator(session, user.user_id, payment_id) 
 
     logger.info('\n, el patch comprueba el creador')
 
@@ -67,5 +67,5 @@ def delete_payment(
     user: UserLogued = Depends(get_current_user),
     session: Session = Depends(get_session),
 ): 
-    payment.check_creator(session, user.user_id, trip_id, payment_id)
+    payment.check_creator(session, user.user_id, payment_id)
     payment.delete_payment(session, payment_id)

@@ -19,6 +19,7 @@ app.add_exception_handler(NotFoundError, exceptions.not_found_error_handler)
 app.add_exception_handler(CreateException, exceptions.create_error_handler)
 app.add_exception_handler(DependencyError, exceptions.dependency_error_handler)
 app.add_exception_handler(ForbiddenException, exceptions.forbidden_error_handler)
+app.add_exception_handler(ValueError, exceptions.value_error_handler)
 
 #User exception handler
 app.add_exception_handler(InvalidCredentials, exceptions.invalid_credentials_error_handler)
