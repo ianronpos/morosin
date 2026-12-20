@@ -33,13 +33,13 @@ def value_error_handler(request: Request, exc: ValueError):
 def forbidden_error_handler(resquest: Request, exc: ForbiddenException): 
     return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN, 
-            content={"deatail": str(exc)}
+            content={"detail": str(exc)}
         )
     
 def not_found_error_handler(request: Request, exc: NotFoundError): 
     return JSONResponse(
         status_code=status.HTTP_404_NOT_FOUND, 
-        content={"deatail": str(exc)}
+        content={"detail": str(exc)}
     )
 
 def create_error_handler(request: Request, exc: CreateException): 
@@ -59,7 +59,7 @@ def dependency_error_handler(request: Request, exc: DependencyError):
 def invalid_credentials_error_handler(request: Request, exc: InvalidCredentials): 
     return JSONResponse(
         status_code=status.HTTP_401_UNAUTHORIZED, 
-        content={"deatil": str(exc)}
+        content={"detail": str(exc)}
     )
 
 

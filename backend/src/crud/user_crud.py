@@ -14,12 +14,13 @@ def create_user(session: Session, user_name: str, email: str, passwd: str) -> Us
         session.commit()
         return user
     except IntegrityError as exc: 
+        session.rollback()
         if "email" in str(exc.orig): 
             raise EmailException(email) from exc
         elif "user_name" in str(exc.orig): 
             raise UserNameException(user_name) from exc 
-
-    return user
+        else: 
+            raise
 
 def get_user_by_id(session: Session, user_id: int) -> User: 
     user = session.execute(select(User).where(User.user_id==user_id)).scalar_one_or_none()
@@ -52,7 +53,7 @@ def update_user(session: Session, data: UserUpdate) -> User:
 
     # Check user is found
     if user is None: 
-        raise UserNotFound(update.user_id)
+        raise UserNotFound(data.user_id)
 
     # Modify selected fields
     for name, value in values.items(): 

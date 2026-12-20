@@ -9,26 +9,20 @@ X si falta probarla
 ### Cálculo de deudas (no funciona)
 pagado y nunca cuadra a 0.
 - [X] Crear los `PaymentSplit` al crear un pago (ahora la tabla existe pero no se usa nunca).
-- [X] En el mismo endpoint de crear un payment, devolver el valor de los payment.
 - [X] Rellenar `PaymentSplitOut` en `src/schema/payment_split_schema.py` (está vacío).
 - [X] Implementar el endpoint para payment split 
 - [] Escribir los tests de `src/tests/test_debts.py` (está vacío).
 
 ### Errores 500
-- [ ] `src/routers/auth.py:81-82`: `user.username` / `user.id` → `user.user_name` / `user.user_id` (el endpoint `/api/auth/token` siempre falla).
-- [ ] `login` y `user_crud.get_user`: si no llega ni `user_name` ni `email`, la variable queda sin asignar (`UnboundLocalError`). Validar en el schema `UserLogin` que venga al menos uno.
-- [ ] `CreateUserRequest.password`: quitar `default=None` (hace la contraseña opcional y `get_hash_password(None)` rompe).
-- [ ] Añadir `max_length=72` a las contraseñas (bcrypt 5 lanza `ValueError` con más de 72 bytes).
-- [ ] `User.__repr__` (`src/entities/user.py:29`): usa `userId`/`userName` que no existen y además imprime el hash de la contraseña.
-- [ ] `src/crud/user_crud.py:55`: `update.user_id` → `data.user_id`.
-- [ ] `user_crud.create_user`: hacer `session.rollback()` en el `except` y relanzar si el `IntegrityError` no es de `email` ni `user_name` (ahora devuelve `None` en silencio).
+- [X] `login` y `user_crud.get_user`: si no llega ni `user_name` ni `email`, la variable queda sin asignar (`UnboundLocalError`). Validar en el schema `UserLogin` que venga al menos uno. Implementar test_auth.py. Confirmar si esta bien implementado (mirar documentacion de pydantic)
+- [X] `user_crud.create_user`: hacer `session.rollback()` en el `except` y relanzar si el `IntegrityError` no es de `email` ni `user_name` (ahora devuelve `None` en silencio).
 
 ---
 
 ## 🟠 2. Cambiar la implementación
 
 ### Dinero
-- [ ] Corregir el comentario / la conversión de `src/services/debts.py` (dice "conversión a euros" y no convierte nada).
+- [X] Corregir el comentario / la conversión de `src/services/debts.py` (dice "conversión a euros" y no convierte nada).
 
 ### Modelos SQLAlchemy
 - [ ] Renombrar relaciones confusas: `Trip.trip` → `Trip.members`, `TripMember.trips` → `TripMember.trip`, `TripMember.member` → `TripMember.user`, etc.
@@ -51,7 +45,7 @@ los participantes y el pago se reparte a partes iguales.
 - [ ] Quitar `user_id` de `UserUpdate`.
 
 ### Respuestas y códigos HTTP
-- [ ] Unificar la clave de error a `"detail"` en `src/routers/exceptions.py` (hay `"deatail"` y `"deatil"`).
+- [X] Unificar la clave de error a `"detail"` en `src/routers/exceptions.py` (hay `"deatail"` y `"deatil"`).
 - [ ] Usar 403 (no 401) para "no eres miembro / no eres el creador". 401 solo para "no autenticado".
 - [ ] `DependencyError` → 409 en lugar de 422.
 - [ ] `GET` de mis viajes: devolver `[]` con 200 en vez de lanzar `HaveNoTrips` (404). Eliminar esa excepción.
@@ -90,7 +84,6 @@ los participantes y el pago se reparte a partes iguales.
 - [ ] **CORS**: añadir `CORSMiddleware` para el frontend.
 - [ ] **Migraciones**: generar `alembic/versions` con `alembic revision --autogenerate` y quitar `createdb()` / `create_all` de `main.py`.
 - [ ] `echo=True` del engine configurable por entorno.
-q
 ---
 
 ## 🧹 4. Limpieza

@@ -6,6 +6,7 @@ import pytest
 logger = logging.getLogger(__name__)
 
 # TODO: Create login error test
+
 def test_login(client): 
 
     #Create new user

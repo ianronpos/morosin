@@ -78,8 +78,8 @@ def login_for_access_token(
     
     access_token_expires = timedelta(minutes=30)
     access_token = create_access_token(
-        username=user.username,
-        user_id=user.id,
+        username=user.user_name,
+        user_id=user.user_id,
         expires_delta=access_token_expires
     )
     

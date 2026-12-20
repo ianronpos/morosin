@@ -26,4 +26,4 @@ class User(Base):
     )
 
     def __repr__(self) -> str:
-        return f"User(userId={self.userId}, userName={self.userName}, email={self.email}, password={self.password})"
+        return f"User(userId={self.user_id}, userName={self.user_name}, email={self.email})"

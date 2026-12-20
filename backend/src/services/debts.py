@@ -33,7 +33,7 @@ def calcula_deudas(session: Session, trip_id: int) -> list[dict]:
         {
             "from_user_id": debtor,
             "to_user_id": creditor,
-            "amount": cents,
+            "amount": cents / 100, # Conversion a euro. 1 Euro son 100 cents
         }
         for debtor, creditor, cents in transfers
     ]
