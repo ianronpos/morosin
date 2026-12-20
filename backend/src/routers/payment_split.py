@@ -12,9 +12,10 @@ from crud import payment_split_crud as payment_split
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/api/trip",  tags=["payment split"], dependencies=[Depends(require_trip_member)])
+router = APIRouter(prefix="/api/trip",  tags=["payment_split"], dependencies=[Depends(require_trip_member)])
 
-@router.post("/{trip_id}/payment/{payment_id}/participants", response_model=PaymentSplitOut, status_code=status.HTTP_201_CREATED)
+@router.post("/{trip_id}/payment/{payment_id}/participants", response_model=list[PaymentSplitOut], status_code=status.HTTP_201_CREATED)
+
 def add_member(
     trip_id: int, 
     payment_id: int, 
@@ -25,7 +26,7 @@ def add_member(
     # Check if the creator is trying to add a new member 
     check_creator(session, user.user_id, payment_id)
 
-    return payment_split.add_member(session, data, payment_id)
+    return payment_split.add_member(session, data, payment_id, trip_id)
 
 @router.delete("/{trip_id}/payment/{payment_id}/participants/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_member( 
@@ -35,4 +36,6 @@ def delete_member(
     session: Session = Depends(get_session), 
     user: UserLogued = Depends(get_current_user)
 ): 
-    pass 
+    check_creator(session, user.user_id, payment_id)
+
+    payment_split.remove_member(session, user_id, payment_id)
