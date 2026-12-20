@@ -10,13 +10,9 @@ X si falta probarla
 pagado y nunca cuadra a 0.
 - [X] Crear los `PaymentSplit` al crear un pago (ahora la tabla existe pero no se usa nunca).
 - [X] En el mismo endpoint de crear un payment, devolver el valor de los payment.
-- [ ] Rellenar `PaymentSplitOut` en `src/schema/payment_split_schema.py` (está vacío).
-- [ ] Escribir los tests de `src/tests/test_debts.py` (está vacío).
-
-### Fugas de permisos
-- [ ] `GET /trip/{trip_id}/payment/{payment_id}`: comprobar que el pago pertenece a `trip_id` (`payment_crud.get_by_id`). Ahora un miembro de un viaje puede leer pagos de cualquier otro viaje.
-- [ ] `payment_crud.check_creator`: usar el `trip_id` que recibe y comprobar que el pago es de ese viaje.
-- [ ] `POST /api/trip-member`: cualquier usuario puede unirse a cualquier viaje con solo saber su id. Añadir invitación/código o que solo el creador pueda añadir miembros.
+- [X] Rellenar `PaymentSplitOut` en `src/schema/payment_split_schema.py` (está vacío).
+- [X] Implementar el endpoint para payment split 
+- [] Escribir los tests de `src/tests/test_debts.py` (está vacío).
 
 ### Errores 500
 - [ ] `src/routers/auth.py:81-82`: `user.username` / `user.id` → `user.user_name` / `user.user_id` (el endpoint `/api/auth/token` siempre falla).
@@ -94,7 +90,7 @@ los participantes y el pago se reparte a partes iguales.
 - [ ] **CORS**: añadir `CORSMiddleware` para el frontend.
 - [ ] **Migraciones**: generar `alembic/versions` con `alembic revision --autogenerate` y quitar `createdb()` / `create_all` de `main.py`.
 - [ ] `echo=True` del engine configurable por entorno.
-
+q
 ---
 
 ## 🧹 4. Limpieza

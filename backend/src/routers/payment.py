@@ -35,7 +35,7 @@ def update_payment(
     session: Session = Depends(get_session),
 ): 
     # Check if the user is the owner
-    payment.check_creator(session, user.user_id, payment_id) 
+    payment.check_creator(session, user.user_id, payment_id, trip_id) 
 
     logger.info('\n, el patch comprueba el creador')
 
@@ -49,7 +49,10 @@ def get_payment(
     user: UserLogued = Depends(get_current_user), 
     session: Session = Depends(get_session),
 ): 
-    return  payment.get_by_id(session, payment_id)
+    # check payment pertenece a trip
+    payment.check_payment_trip(session, trip_id, payment_id)
+
+    return payment.get_by_id(session, payment_id)
 
 @router.get("/trip/{trip_id}/payments", response_model=list[PaymentSummary], status_code=status.HTTP_200_OK)
 def get_payments(
@@ -67,5 +70,5 @@ def delete_payment(
     user: UserLogued = Depends(get_current_user),
     session: Session = Depends(get_session),
 ): 
-    payment.check_creator(session, user.user_id, payment_id)
+    payment.check_creator(session, user.user_id, payment_id, trip_id)
     payment.delete_payment(session, payment_id)

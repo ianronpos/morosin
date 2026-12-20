@@ -2,14 +2,11 @@ from fastapi.testclient import TestClient
 import pytest 
 import logging
 
-from schema.user_schema import UserLogin
 from .utils import auth_user
-from schema.payment_schema import PaymentCreate
 
 logger = logging.getLogger(__name__)
 
-#Revisar los status_code devueltos y modificar los valores esperados s
-
+ 
 @pytest.mark.parametrize(
     "data, expected_status",  [
         ({"trip_id": 1, "paid_by": 1, "amount": 200, "name": "Test payment create 1", "participants": [1]}, 201),
@@ -40,6 +37,7 @@ def test_create_payment(auth_user: dict, client: TestClient, data, expected_stat
         ({"amount": None}, 1, 1, 422), # amount == None
         ({}, 100, 1, 404), # Payment not found 
         ({}, 1, 200, 404),# Trip not found
+        ({"description": "none"}, 8, 1, 404) # El pago es del trip 2   
     ]
 )
 def test_update_payment(
@@ -63,6 +61,7 @@ def test_update_payment(
         (100,2,404),
         (1,100,404),
         (2,2, 404),
+        (1,8,404)
     ]
 )
 def test_get_payment(
@@ -102,7 +101,8 @@ def test_get_payments(
     "trip_id, payment_id,  expected_status", [
         (1,1,200),
         (2,8,404), # Not in trip 
-        (1, 52, 403) # Not the creator
+        (1, 52, 403), # Not the creator
+        (1, 8, 404)
     ]
 )
 def test_delete_payment(

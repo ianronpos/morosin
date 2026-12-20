@@ -79,6 +79,11 @@ def delete_payment(session: Session, payment_id: int) -> None:
     except IntegrityError: 
         raise PaymentHaveDependencyError(payment_id)
 
+def check_payment_trip(session: Session, trip_id: int, payment_id: int): 
+    stmt = session.execute(select(Payment).where(Payment.trip_id==trip_id, Payment.payment_id==payment_id)).scalar_one_or_none()
+    if stmt is None: 
+        raise PaymentNotFound(payment_id)
+
 
 def get_balances(session: Session, trip_id: int) -> dict[int, int]: 
     """
@@ -118,7 +123,8 @@ def get_balances(session: Session, trip_id: int) -> dict[int, int]:
 
     return dict(balances)
 
-def check_creator(session: Session, user_id: int, payment_id: int): 
+def check_creator(session: Session, user_id: int, payment_id: int, trip_id: int): 
+    check_payment_trip(session, trip_id, payment_id)
     payment = session.get(Payment, payment_id)
 
     if payment is None: 
