@@ -90,6 +90,28 @@ def test_token_endpoint_errors(client: TestClient, form: dict):
     assert response.status_code == 401
 
 
+@pytest.mark.parametrize(
+    "form, missing_field", [
+        ({"username": "", "password": PASSWORD}, "username"),
+        ({"username": TESTER_NAME, "password": ""}, "password"),
+        ({"username": "", "password": ""}, "username"),
+        ({"password": PASSWORD}, "username"),        # Campo no enviado
+        ({"username": TESTER_NAME}, "password"),
+    ]
+)
+def test_token_endpoint_empty_fields(client: TestClient, form: dict, missing_field: str):
+    # Un campo de formulario vacío cuenta como no enviado: da 422 (falta el campo)
+    # y no llega al endpoint como "" (que daría 401).
+    # FastAPI ya lo hacía con los parámetros Form sueltos, que es lo que usa
+    # OAuth2PasswordRequestForm. La 0.149 lo extendió a los modelos de formulario.
+    # Comprobado igual en FastAPI 0.141.1 y 0.168.4.
+    response = client.post("/api/auth/token", data=form)
+
+    assert response.status_code == 422
+    missing = [err["loc"][-1] for err in response.json()["detail"] if err["type"] == "missing"]
+    assert missing_field in missing
+
+
 # Token usage
 def test_login_token_gives_access(client: TestClient):
     login = client.post("/api/auth/login", json={"user_name": TESTER_NAME, "password": PASSWORD})
