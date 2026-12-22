@@ -1,14 +1,11 @@
-from  fastapi import APIRouter, Depends, HTTPException, status 
+from  fastapi import APIRouter, Depends, status 
 from  sqlalchemy.orm import  Session
-from sqlalchemy.exc import IntegrityError
 import logging
 
 from crud import payment
-from crud import check_user_in_trip
 from database import get_session
-from schema.payment_schema import * 
+from schema.payment_schema import PaymentCreate, PaymentSummary, PaymentUpdate
 from schema.user_schema import UserLogued
-from schema.trip_member_schema import TripMemberOut
 from .auth import get_current_user
 from .dependencies import require_trip_member
 

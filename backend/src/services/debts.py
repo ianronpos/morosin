@@ -1,4 +1,3 @@
-from decimal import Decimal
 from sqlalchemy.orm import Session
 from crud.payment_crud import get_balances
 from services.debt_algorithms import settle_debts, settle_group
@@ -28,12 +27,13 @@ def calcula_deudas(session: Session, trip_id: int) -> list[dict]:
     else:
         transfers = settle_group(list(balances.items()))
 
-    # 5) Conversión a euros para la respuesta
+    # 5) Se devuelve en céntimos (entero), igual que se guardan y se reciben los pagos.
+    #    El cliente lo formatea según la moneda del viaje.
     return [
         {
             "from_user_id": debtor,
             "to_user_id": creditor,
-            "amount": cents / 100, # Conversion a euro. 1 Euro son 100 cents
+            "amount": cents,
         }
         for debtor, creditor, cents in transfers
     ]

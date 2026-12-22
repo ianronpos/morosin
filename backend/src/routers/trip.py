@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from database import get_session
 from crud import trip_crud
-from schema.trip_schema import * 
+from schema.trip_schema import TripCreate, TripOut, TripUpdate
 from sqlalchemy.orm import Session 
 from sqlalchemy.exc import IntegrityError
 from schema.user_schema import UserLogued

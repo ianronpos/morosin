@@ -1,8 +1,18 @@
 from fastapi import FastAPI 
 from sqlalchemy.exc import TimeoutError, OperationalError
-from crud.exceptions import *
+from crud.exceptions import (
+    NotFoundError,
+    CreateException,
+    DependencyError,
+    ForbiddenException,
+    InvalidCredentials,
+    TripDateCoherence,
+    HaveNoTrips,
+    PaymentDifferentCreatorException,
+    PaymentInvalidFormat,
+)
 
-from routers import user, auth, exceptions, trip, trip_member, payment
+from routers import user, auth, exceptions, trip, trip_member, payment, payment_split
 from database import Base, engine 
 
 def createdb(): 
@@ -41,6 +51,7 @@ app.include_router(trip.router)
 app.include_router(trip_member.router)
 app.include_router(trip_member.protected)
 app.include_router(payment.router)
+app.include_router(payment_split.router)
 
 
 if __name__ == '__main__': 

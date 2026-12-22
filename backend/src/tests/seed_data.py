@@ -6,8 +6,8 @@ generados son siempre los mismos en una BD recién creada. Los tests dependen
 de esos ids, resumidos aquí:
 
 Usuarios
-    1  Tester   (tester@gmail.com)   contraseña: PASSWORD
-    2  Tester2  (tester2@gmail.com)  contraseña: PASSWORD
+    1  Tester   (tester@gmail.com)   contraseña: peepoclown (constante PASSWORD)
+    2  Tester2  (tester2@gmail.com)  contraseña: peepoclown (constante PASSWORD)
     3+ usuarios aleatorios. Ninguno pertenece a los viajes 1-4.
 
 Viajes
@@ -45,6 +45,7 @@ SEED = 2006
 PASSWORD = "peepoclown"
 
 TESTER = 1
+TESTER_NAME = "Tester"
 TESTER2 = 2
 
 N_RANDOM_USERS = 40
@@ -59,7 +60,7 @@ def seed_users(session: Session, n: int = N_RANDOM_USERS) -> list[int]:
     password = get_hash_password(PASSWORD)
 
     users = [
-        create_user(session, "Tester", "tester@gmail.com", password).user_id,
+        create_user(session, TESTER_NAME, "tester@gmail.com", password).user_id,
         create_user(session, "Tester2", "tester2@gmail.com", password).user_id,
     ]
     assert users == [TESTER, TESTER2], "La BD de test no estaba vacía"

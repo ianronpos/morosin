@@ -1,5 +1,5 @@
 from entities import User
-from sqlalchemy import select, delete, update
+from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 from .exceptions import EmailException, UserNameException, UserNotFound, InvalidCredentials, UserHaveDependencyError
 from sqlalchemy.exc import IntegrityError

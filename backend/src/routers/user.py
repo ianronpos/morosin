@@ -3,7 +3,7 @@ from crud import user_crud, trip_member_crud
 from database import get_session
 from sqlalchemy.orm import Session 
 from sqlalchemy.exc import IntegrityError
-from crud.exceptions import InvalidCredentials, CreateException, UserNotFound
+from crud.exceptions import CreateException, UserNotFound
 from schema.user_schema import UserOut, UserUpdate, CreateUserRequest, UserLogued, UserLogin
 from schema.token_schema import Token
 from .auth import get_hash_password, get_current_user, login

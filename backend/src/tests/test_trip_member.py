@@ -1,11 +1,8 @@
 
 from fastapi.testclient import TestClient
-from fastapi import status
 import pytest 
 import logging
-from schema.user_schema import UserLogin
 from schema.trip_member_schema import TripMemberCreate
-from .utils import auth_user
 
 logger = logging.getLogger(__name__)
 

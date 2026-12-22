@@ -1,4 +1,4 @@
-from entities import Trip, TripMember, User
+from entities import Trip, TripMember
 from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError

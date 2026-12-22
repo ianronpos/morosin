@@ -1,7 +1,6 @@
 import pytest
 import logging
-from schema.user_schema import CreateUserRequest, UserUpdate, UserLogin
-from .utils import auth_user
+from schema.user_schema import CreateUserRequest, UserUpdate
 
 logger = logging.getLogger(__name__)
 

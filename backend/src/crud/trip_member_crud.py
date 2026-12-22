@@ -4,7 +4,6 @@ from sqlalchemy.exc import IntegrityError
 
 from entities import TripMember
 from .exceptions import TripMemberCreateException, UserNotInTrip, TripMemberNotFound
-from schema.user_schema import UserLogued
 from schema.trip_member_schema import TripMemberOut
 
 import logging 

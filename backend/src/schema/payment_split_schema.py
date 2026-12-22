@@ -4,7 +4,7 @@ from datetime import datetime
 class PaymentSplitBase(BaseModel):  
     user_id: int
 
-class PaymentSplitCreate(PaymentSplitBase): 
+class PaymentSplitCreate(BaseModel): 
     user_ids: list[int] = Field(min_length=1)
 
     @field_validator("user_ids")

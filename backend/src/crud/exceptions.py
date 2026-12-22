@@ -133,6 +133,17 @@ class PaymentDifferentCreatorException(AppException):
     def __init__(self, user_id, payment_id):
         super().__init__(f"El usuario {user_id}, no es el creador del pago {payment_id}")
 
+# PaymentSplit exceptions
+class PaymentSplitCreateException(CreateException): 
+    resource = "participante"
+    def __init__(self, payment_id):
+        super().__init__(f"del pago {payment_id}")
+
+class PaymentSplitNotFound(NotFoundError): 
+    resource = "PaymentSplit"
+    def __init__(self, payment_id, user_id):
+        super().__init__(f"{payment_id} user_id={user_id}")
+
 class InconsistenceBalanceError(AppException): 
     def __init__(self, trip_id):
         super().__init__(f"Existe inconsistencias en el balance del viaje {trip_id}, revisen las cuentas")

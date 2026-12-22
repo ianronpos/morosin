@@ -6,7 +6,7 @@ from schema.user_schema import UserLogued
 from .auth import get_current_user
 from database import get_session
 from crud import trip_member_crud, trip_crud
-from schema.trip_member_schema import * 
+from schema.trip_member_schema import TripMemberCreate, TripMemberOut
 from crud.exceptions import TripNotFound, InvalidCredentials
 from .dependencies import require_trip_member
 

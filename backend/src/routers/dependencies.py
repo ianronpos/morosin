@@ -7,7 +7,6 @@ from entities import Trip, User, TripMember
 from .auth import get_current_user
 from database import get_session
 from crud.trip_crud import get_trip
-from crud.exceptions import TripNotFound
 from schema.user_schema import UserLogued
 from crud.trip_member_crud import check_user_in_trip
 

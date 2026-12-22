@@ -1,15 +1,12 @@
-from typing import Annotated
 from fastapi import APIRouter, status, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from config import SECRET_KEY, ALGORITHM
 import bcrypt
 from schema.token_schema import Token
-from schema.user_schema import CreateUserRequest, UserLogin, UserLogued
+from schema.user_schema import UserLogin, UserLogued
 from database import get_session
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import TimeoutError, OperationalError
 from crud import user_crud
-from crud.exceptions import InvalidCredentials
 from datetime import timedelta, datetime
 from jose import jwt, JWTError
 import logging

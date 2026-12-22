@@ -8,21 +8,12 @@ X si falta probarla
 
 ### Cálculo de deudas (no funciona)
 pagado y nunca cuadra a 0.
-- [X] Crear los `PaymentSplit` al crear un pago (ahora la tabla existe pero no se usa nunca).
-- [X] Rellenar `PaymentSplitOut` en `src/schema/payment_split_schema.py` (está vacío).
-- [X] Implementar el endpoint para payment split 
-- [] Escribir los tests de `src/tests/test_debts.py` (está vacío).
+- [x] Escribir los tests de `src/tests/test_debts.py`. Pasan todos: los saldos suman 0 y la liquidación es mínima. `calcula_deudas` devuelve céntimos.
 
-### Errores 500
-- [X] `login` y `user_crud.get_user`: si no llega ni `user_name` ni `email`, la variable queda sin asignar (`UnboundLocalError`). Validar en el schema `UserLogin` que venga al menos uno. Implementar test_auth.py. Confirmar si esta bien implementado (mirar documentacion de pydantic)
-- [X] `user_crud.create_user`: hacer `session.rollback()` en el `except` y relanzar si el `IntegrityError` no es de `email` ni `user_name` (ahora devuelve `None` en silencio).
 
 ---
 
 ## 🟠 2. Cambiar la implementación
-
-### Dinero
-- [X] Corregir el comentario / la conversión de `src/services/debts.py` (dice "conversión a euros" y no convierte nada).
 
 ### Modelos SQLAlchemy
 - [ ] Renombrar relaciones confusas: `Trip.trip` → `Trip.members`, `TripMember.trips` → `TripMember.trip`, `TripMember.member` → `TripMember.user`, etc.
@@ -30,14 +21,13 @@ los participantes y el pago se reparte a partes iguales.
 - [ ] Valorar `date` en lugar de `datetime` para `Trip.start_date` / `end_date`.
 
 ### Autenticación / JWT
-- [ ] `create_access_token`: usar `datetime.now(timezone.utc)` (con hora local el `exp` sale desplazado 1-2 h).
+- [ ] `create_access_token`: usar `datetime.now(timezone.utc)` (con hora local el `exp` sale desplazado: en CET el token dura 90 min en vez de 30, y al oeste de UTC caduca al instante).
 - [ ] Migrar de `python-jose` (sin mantenimiento) a `PyJWT`.
 - [ ] Validar la configuración al arrancar (`pydantic-settings`) para que falle claro si falta `SECRET_KEY` o `ALGORITHM`.
 - [ ] Al cambiar la contraseña, pedir la actual.
 
 ### Transacciones
 - [ ] `trip_crud.create_trip`: un solo `commit` al final (ahora hace dos; si falla el segundo queda un viaje sin miembros).
-- [ ] Crear pago + splits en la misma transacción.
 
 ### Datos del token, no del body
 - [ ] Quitar `creator_id` de `TripCreate`; tomarlo del usuario autenticado.
@@ -45,11 +35,10 @@ los participantes y el pago se reparte a partes iguales.
 - [ ] Quitar `user_id` de `UserUpdate`.
 
 ### Respuestas y códigos HTTP
-- [X] Unificar la clave de error a `"detail"` en `src/routers/exceptions.py` (hay `"deatail"` y `"deatil"`).
 - [ ] Usar 403 (no 401) para "no eres miembro / no eres el creador". 401 solo para "no autenticado".
 - [ ] `DependencyError` → 409 en lugar de 422.
 - [ ] `GET` de mis viajes: devolver `[]` con 200 en vez de lanzar `HaveNoTrips` (404). Eliminar esa excepción.
-- [ ] `DELETE` → `204 No Content`.
+- [ ] `DELETE` → `204 No Content` (ya lo hace el de participantes de un pago; faltan el resto).
 - [ ] Rutas REST sin verbos:
   - `PATCH /api/trip/update/{id}` → `PATCH /api/trip/{id}`
   - `DELETE /api/trip/delete/{id}` → `DELETE /api/trip/{id}`
@@ -73,7 +62,6 @@ los participantes y el pago se reparte a partes iguales.
 
 ## 🟡 3. Funcionalidades que faltan
 
-- [ ] **Splits**: al crear un pago, indicar los participantes (reparto a partes iguales).
 - [ ] **Saldos**: `GET /api/trip/{id}/balances`.
 - [ ] **Liquidación**: `GET /api/trip/{id}/settlements` usando `services/debts.py`.
 - [ ] **Invitaciones** a un viaje (código / enlace) o que el creador añada miembros.
@@ -84,22 +72,6 @@ los participantes y el pago se reparte a partes iguales.
 - [ ] **CORS**: añadir `CORSMiddleware` para el frontend.
 - [ ] **Migraciones**: generar `alembic/versions` con `alembic revision --autogenerate` y quitar `createdb()` / `create_all` de `main.py`.
 - [ ] `echo=True` del engine configurable por entorno.
----
-
-## 🧹 4. Limpieza
-
-- [ ] Quitar imports sin usar (`IntegrityError`, `HTTPException`, `entities.trip_member`, `TimeoutError`, `OperationalError` en `auth.py`, etc.).
-- [ ] Sustituir los `from ... import *` por imports explícitos.
-- [ ] Eliminar el `integrity_error_handler` comentado dentro de un string en `routers/exceptions.py`.
-- [ ] `pyproject.toml`:
-  - [ ] Mover `pytest` al grupo `dev`.
-  - [ ] `testpaths = ["src/test"]` → `["src/tests"]`.
-  - [ ] `dotenv` → `python-dotenv`.
-  - [ ] Revisar `httpx2`: `TestClient` necesita `httpx`.
-- [ ] Tests:
-  - [ ] Crear y borrar la BD de test en cada ejecución (el `drop_all` está comentado y los tests dependen del estado anterior).
-  - [ ] Sacar el nombre `morosin_test` a una variable de configuración (está repetido en `conftest.py` y `utils.py`).
-
 ---
 
 ## Orden sugerido

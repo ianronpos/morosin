@@ -5,9 +5,9 @@ import logging
 from database import get_session 
 from schema.payment_split_schema import PaymentSplitOut, PaymentSplitCreate
 from schema.user_schema import UserLogued
-from auth import get_current_user
-from dependencies import require_trip_member 
-from crud.payment_crud import check_creator
+from .auth import get_current_user
+from .dependencies import require_trip_member 
+from crud.payment_crud import check_creator, delete_payment
 from crud import payment_split_crud as payment_split
 
 logger = logging.getLogger(__name__)
@@ -24,7 +24,7 @@ def add_member(
     user: UserLogued = Depends(get_current_user)
 ): 
     # Check if the creator is trying to add a new member 
-    check_creator(session, user.user_id, payment_id)
+    check_creator(session, user.user_id, payment_id, trip_id)
 
     return payment_split.add_member(session, data, payment_id, trip_id)
 
@@ -36,6 +36,13 @@ def delete_member(
     session: Session = Depends(get_session), 
     user: UserLogued = Depends(get_current_user)
 ): 
-    check_creator(session, user.user_id, payment_id)
+    check_creator(session, user.user_id, payment_id, trip_id)
+
+    # Check if is the last memeber 
+    last = payment_split.check_last_member(session, payment_id)
 
     payment_split.remove_member(session, user_id, payment_id)
+
+    if last:  # Avisar en el front de que se va a borrar el pago
+        delete_payment(session, payment_id)
+    

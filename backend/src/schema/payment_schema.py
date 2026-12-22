@@ -1,6 +1,5 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from  datetime import datetime
-from .payment_split_schema import PaymentSplitOut
 
 class PaymentBase(BaseModel): 
     pass

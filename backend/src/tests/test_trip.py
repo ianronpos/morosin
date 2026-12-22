@@ -2,11 +2,8 @@ from fastapi.testclient import TestClient
 import pytest
 import logging
 from datetime import datetime
-from fastapi import status
-from schema.user_schema import CreateUserRequest, UserUpdate, UserLogin
+from schema.user_schema import UserLogin
 from schema.trip_schema import TripCreate, TripUpdate 
-from schema.token_schema import Token
-from .utils import auth_user
 
 logger = logging.getLogger(__name__)
 
@@ -46,8 +43,8 @@ def test_get_trip(auth_user: dict, client: TestClient, trip_id: int, expected_st
 
 @pytest.mark.parametrize(
     "expected_ids, other_user, expected_status", [ 
-        ([1, 2, 3, 4], None, 200), 
-        ([], UserLogin(user_name="Tester2", password="ianronco2006"), 404), 
+        ([1, 3, 4], None, 200), 
+        ([1, 2], UserLogin(user_name="Tester2", password="peepoclown"), 200),
     ]
 )
 
@@ -80,7 +77,7 @@ def test_get_trips(auth_user: dict, client: TestClient, expected_ids: list[int],
         (TripUpdate(trip_id=1, start_date=datetime(year=2026, month=6, day=15)), 200), 
         (TripUpdate(trip_id=1, end_date=datetime(year=2026, month=7, day=1)), 200),
         (TripUpdate(trip_id=1, trip_name="japon", currency="USD", start_date=datetime(year=2026, month=6, day=19), end_date=datetime(year=2026, month=6, day=22)), 200),
-        (TripUpdate(trip_id=2, end_date=datetime(year=2026, month=5, day=1)), 422), 
+        (TripUpdate(trip_id=2, end_date=datetime(year=2026, month=5, day=1)), 403), 
         (TripUpdate(trip_id=3, start_date=datetime(year=2027, month=12, day=1)), 422),
         (TripUpdate(trip_id=4, start_date=datetime(year=2026, month=1, day=1)), 422),
         (TripUpdate(trip_id=4, end_date=datetime(year=2024, month=1, day=1)), 422),

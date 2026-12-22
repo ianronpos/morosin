@@ -1,39 +1,133 @@
+"""
+Tests de /api/auth y de la validación del token.
+
+Usa el usuario del seed: Tester (id 1, tester@gmail.com, contraseña seed_data.PASSWORD).
+Cada petición del `client` hace rollback, así que no se puede crear un usuario y
+luego hacer login con él: hay que usar los del seed.
+"""
+from datetime import timedelta
 import logging
-from schema.user_schema import CreateUserRequest, UserLogin
+
+from fastapi.testclient import TestClient
+from jose import jwt
 import pytest
 
+from config import SECRET_KEY, ALGORITHM
+from routers.auth import create_access_token
+from .seed_data import PASSWORD, TESTER
 
 logger = logging.getLogger(__name__)
 
-# TODO: Create login error test
+TESTER_NAME = "Tester"
+TESTER_EMAIL = "tester@gmail.com"
 
-def test_login(client): 
 
-    #Create new user
-    create_user = CreateUserRequest(user_name="IanLogin", email="ian.login@gmail.com", password="ianronco2006")
-    create_response = client.post("/api/user", json=create_user.model_dump())
+def bearer(token: str) -> dict:
+    return {"Authorization": f"Bearer {token}"}
 
-    # Get response values
-    user_data = create_response.json()
-    user = UserLogin(user_name="IanLogin", password="ianronco2006")
 
-    logger.info(f"Payload enviado {user.model_dump()}")
-
-    response = client.post(f"/api/auth/login", json=user.model_dump())
+# Login (JSON)
+@pytest.mark.parametrize(
+    "credentials", [
+        {"user_name": TESTER_NAME, "password": PASSWORD},
+        {"email": TESTER_EMAIL, "password": PASSWORD},
+    ]
+)
+def test_login(client: TestClient, credentials: dict):
+    response = client.post("/api/auth/login", json=credentials)
 
     assert response.status_code == 200
-    logger.info(f"User token = {response.json()["access_token"]}")
+
+    body = response.json()
+    assert body["token_type"] == "bearer"
+
+    # The token belongs to Tester
+    payload = jwt.decode(body["access_token"], SECRET_KEY, algorithms=[ALGORITHM])
+    assert payload["sub"] == TESTER_NAME
+    assert payload["id"] == TESTER
+    assert "exp" in payload
 
 
+@pytest.mark.parametrize(
+    "credentials, expected_status", [
+        ({"user_name": TESTER_NAME, "password": "contraseña_incorrecta"}, 401),
+        ({"email": TESTER_EMAIL, "password": "contraseña_incorrecta"}, 401),
+        ({"user_name": "NoExisteEsteUsuario", "password": PASSWORD}, 401),
+        ({"email": "no.existe@gmail.com", "password": PASSWORD}, 401),
+        ({"password": PASSWORD}, 422),                              # Ni user_name ni email
+        ({"user_name": TESTER_NAME}, 422),                          # Sin contraseña
+        ({"user_name": TESTER_NAME, "password": "corta"}, 422),     # Contraseña < 10
+        ({"user_name": "ab", "password": PASSWORD}, 422),           # user_name < 3
+        ({"email": "no-es-un-email", "password": PASSWORD}, 422),   # Email inválido
+    ]
+)
+def test_login_errors(client: TestClient, credentials: dict, expected_status: int):
+    response = client.post("/api/auth/login", json=credentials)
 
-# Token test
-def test_invalid_token(client): 
-    response = client.get(f"/api/user/me", headers={"Authorization": "Token no valido"})
+    logger.info(f"Test login error: {response.json()}")
+
+    assert response.status_code == expected_status
+    assert "access_token" not in response.json()
+
+
+# Login (OAuth2 form, used by Swagger)
+def test_token_endpoint(client: TestClient):
+    response = client.post("/api/auth/token", data={"username": TESTER_NAME, "password": PASSWORD})
+
+    assert response.status_code == 200
+    assert response.json()["token_type"] == "bearer"
+
+
+@pytest.mark.parametrize(
+    "form", [
+        {"username": TESTER_NAME, "password": "contraseña_incorrecta"},
+        {"username": "NoExisteEsteUsuario", "password": PASSWORD},
+    ]
+)
+def test_token_endpoint_errors(client: TestClient, form: dict):
+    response = client.post("/api/auth/token", data=form)
 
     assert response.status_code == 401
 
-def test_no_token(client): 
-    response = client.get(f"/api/user/me")
+
+# Token usage
+def test_login_token_gives_access(client: TestClient):
+    login = client.post("/api/auth/login", json={"user_name": TESTER_NAME, "password": PASSWORD})
+    token = login.json()["access_token"]
+
+    response = client.get("/api/user/me", headers=bearer(token))
+
+    assert response.status_code == 200
+    assert response.json()["user_id"] == TESTER
+    assert response.json()["user_name"] == TESTER_NAME
+
+
+def test_no_token(client: TestClient):
+    response = client.get("/api/user/me")
 
     assert response.status_code == 401
 
+
+def test_expired_token(client: TestClient):
+    # Margen amplio: create_access_token usa la hora local sin zona horaria
+    token = create_access_token(TESTER_NAME, TESTER, timedelta(days=-1))
+
+    response = client.get("/api/user/me", headers=bearer(token))
+
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize(
+    "headers", [
+        {"Authorization": "Token no valido"},                       # Esquema incorrecto
+        {"Authorization": "Bearer"},                                # Sin token
+        {"Authorization": "Bearer esto.no.es.un.jwt"},              # Token mal formado
+        bearer(jwt.encode({"sub": TESTER_NAME, "id": TESTER}, "otra_clave", algorithm=ALGORITHM)),  # Firma incorrecta
+        bearer(jwt.encode({"sub": TESTER_NAME}, SECRET_KEY, algorithm=ALGORITHM)),  # Sin id
+        bearer(jwt.encode({"id": TESTER}, SECRET_KEY, algorithm=ALGORITHM)),        # Sin sub
+    ]
+)
+def test_invalid_token(client: TestClient, headers: dict):
+    response = client.get("/api/user/me", headers=headers)
+
+    assert response.status_code == 401

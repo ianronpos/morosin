@@ -1,5 +1,4 @@
 from pydantic import BaseModel, EmailStr, ConfigDict, Field, model_validator
-from crud.exceptions import UserNotFound
 
 class UserBase(BaseModel): 
     user_name: str = Field(min_length=3, max_length=255)
@@ -29,9 +28,9 @@ class UserLogin(BaseModel):
     email: EmailStr | None = Field(default=None, max_length=255)
 
     @model_validator(mode="after")
-    @classmethod
     def user_name_or_email(self): 
         if self.user_name is None and self.email is None: 
-            raise UserNotFound()
+            raise ValueError("Hay que indicar user_name o email")
+        return self
 
 

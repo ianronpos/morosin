@@ -1,63 +1,89 @@
-from sqlalchemy import create_engine, text 
+from sqlalchemy import create_engine, text
 import pytest
-import logging 
+import logging
 from fastapi.testclient import TestClient
 
 from main import app
 from database import Base, get_session
-from config import DB_USER, DB_PASS, DB_HOST
+from config import DB_USER, DB_PASS, DB_HOST, TEST_DB_NAME
 from .utils import test_engine, LocalSession
+from .seed_data import seed_database, PASSWORD, TESTER_NAME
 
 logger = logging.getLogger(__name__)
 
-# Define override session and override dependency 
-def get_session_override(): 
-    try: 
-        connection = test_engine.connect()
-        transaction = connection.begin()
-        session = LocalSession(join_transaction_mode="create_savepoint", bind=connection)
-        yield session 
-    finally: 
+# Define override session and override dependency
+def get_session_override():
+    connection = test_engine.connect()
+    transaction = connection.begin()
+    session = LocalSession(join_transaction_mode="create_savepoint", bind=connection)
+    try:
+        yield session
+    finally:
         session.close()
         transaction.rollback()
         connection.close()
 
-from .seed_data import seed_database
 app.dependency_overrides[get_session] = get_session_override
 
-def database_is_empty(server_engine, name: str = "morosin_test") -> bool:
-    """True si la base de datos no tiene tablas (ni vistas)."""
-    with server_engine.connect() as conn:
-        count = conn.execute(
-            text("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = :n"),
-            {"n": name},
-        ).scalar()
 
-    return count == 0
-
-#Create db and delete at end
+# Crea la BD de test desde cero al empezar y la borra al terminar
 @pytest.fixture(autouse=True, scope='session')
-def setUp_database(): 
+def setUp_database():
     server_engine = create_engine(f"mariadb+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}", isolation_level="AUTOCOMMIT")
 
-    if database_is_empty(server_engine):
-        try: 
-            session = LocalSession()
-    
-            Base.metadata.create_all(bind=test_engine)
+    with server_engine.connect() as conn:
+        conn.execute(text(f"DROP DATABASE IF EXISTS `{TEST_DB_NAME}`"))
+        conn.execute(text(f"CREATE DATABASE `{TEST_DB_NAME}` CHARACTER SET utf8mb4"))
+
+    try:
+        Base.metadata.create_all(bind=test_engine)
+        with LocalSession() as session:
             seed_database(session)
-            logger.info("Database successfully create, and seed data loaded")
             session.commit()
-            session.close()
-            yield 
-        finally:
-            pass
-    else: 
-        #Base.metadata.drop_all(bind=test_engine)
+        logger.info("Database successfully created, and seed data loaded")
         yield
+    finally:
+        test_engine.dispose()
+        with server_engine.connect() as conn:
+            conn.execute(text(f"DROP DATABASE IF EXISTS `{TEST_DB_NAME}`"))
+        server_engine.dispose()
 
 
 #Get client 
 @pytest.fixture
 def client(): 
     return TestClient(app)
+
+
+@pytest.fixture
+def shared_client():
+    """
+    Cliente en el que todas las peticiones del test comparten una misma transacción.
+
+    Con `client` cada petición hace rollback al terminar, así que no se puede
+    encadenar (crear algo y luego usarlo). Aquí el rollback se hace al final del test.
+    """
+    connection = test_engine.connect()
+    transaction = connection.begin()
+    session = LocalSession(join_transaction_mode="create_savepoint", bind=connection)
+
+    def get_shared_session():
+        yield session
+
+    app.dependency_overrides[get_session] = get_shared_session
+    try:
+        yield TestClient(app)
+    finally:
+        app.dependency_overrides[get_session] = get_session_override
+        session.close()
+        transaction.rollback()
+        connection.close()
+
+
+@pytest.fixture
+def auth_user(client) -> dict:
+    response = client.post("/api/auth/login", json={"user_name": TESTER_NAME, "password": PASSWORD})
+
+    assert response.status_code == 200
+
+    return {"Authorization": f"{response.json()["token_type"]} {response.json()["access_token"]}"}

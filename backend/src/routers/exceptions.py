@@ -1,8 +1,18 @@
-from sqlalchemy.exc import TimeoutError, OperationalError, IntegrityError
+from sqlalchemy.exc import TimeoutError, OperationalError
 from fastapi import Request, status
 from fastapi.responses import JSONResponse
 
-from crud.exceptions import * 
+from crud.exceptions import (
+    NotFoundError,
+    CreateException,
+    DependencyError,
+    ForbiddenException,
+    InvalidCredentials,
+    TripDateCoherence,
+    HaveNoTrips,
+    PaymentDifferentCreatorException,
+    PaymentInvalidFormat,
+)
 
 
 # General Error handler
@@ -17,12 +27,6 @@ def operational_error_handler(request: Request, exc: OperationalError):
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
         content={"detail": "Error, vuelva a intentarlo"}
     )
-"""
-def integrity_error_handler(request: Request, exc: IntegrityError): 
-    return JSONResponse(
-        status_code=stauts.
-    )
-"""
 
 def value_error_handler(request: Request, exc: ValueError): 
     return JSONResponse(
