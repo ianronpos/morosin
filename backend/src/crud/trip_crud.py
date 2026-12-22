@@ -6,35 +6,32 @@ from sqlalchemy.exc import IntegrityError
 from .exceptions import TripNotFound, TripDateCoherence, TripHaveDependencyError, HaveNoTrips, TripNotCreatorError
 from schema.trip_schema import TripCreate, TripUpdate
 from schema.user_schema import UserLogued
-from .trip_member_crud import create_trip_member
 import logging
 
 logger = logging.getLogger(__name__)
 
-def create_trip(session: Session, trip_create: TripCreate) -> Trip:
-    trip = Trip(trip_name=trip_create.trip_name, 
-                creator_id=trip_create.creator_id, 
-                currency=trip_create.currency,
-                start_date=trip_create.start_date, 
-                end_date=trip_create.end_date
-    )
+def create_trip(session: Session, trip_create: TripCreate, creator_id: int) -> Trip:
+    # El creador sale del token, no del body
+    trip = Trip(**trip_create.model_dump(), creator_id=creator_id)
+
+    # El creador es el primer miembro. Al ir por la relación, SQLAlchemy inserta
+    # el viaje y el miembro en la misma transacción y rellena el trip_id solo.
+    trip.members = [TripMember(user_id=trip.creator_id)]
 
     session.add(trip)
-
     session.commit()
-    create_trip_member(session, trip.creator_id, trip.trip_id)
     return trip
    
 
-def update_trip(session: Session, data: TripUpdate, user_id: int) -> Trip: 
-    trip = get_trip(session, data.trip_id)
+def update_trip(session: Session, data: TripUpdate, user_id: int, trip_id: int) -> Trip: 
+    trip = get_trip(session, trip_id)
     if not trip: 
-        raise TripNotFound(data.trip_id)
+        raise TripNotFound(trip_id)
 
     if user_id != trip.creator_id: 
         raise TripNotCreatorError(user_id)
 
-    check_date_coherence(session, data)
+    check_date_coherence(trip, data)
 
     values = data.model_dump(exclude_unset=True)
 
@@ -48,25 +45,16 @@ def update_trip(session: Session, data: TripUpdate, user_id: int) -> Trip:
     session.commit()
     return trip
 
-def check_date_coherence(session, trip: TripUpdate): 
-    if trip.start_date is not None and trip.end_date is not None:
-        if trip.start_date >= trip.end_date: 
-            raise TripDateCoherence(trip.start_date, trip.end_date) 
-    elif trip.start_date is not None and trip.end_date is None: 
-        
-        trip_db = get_trip(session, trip.trip_id)
-        end_date = trip_db.end_date if trip_db.end_date is not None else None
-        
-        if end_date is not None and trip.start_date >= end_date: 
-            raise TripDateCoherence(trip.start_date, end_date)
+def check_date_coherence(trip: Trip, data: TripUpdate):
+    """
+    Comprueba que las fechas del viaje quedan coherentes tras aplicar el update.
+    Las fechas que no vienen en `data` se toman de la BD (`trip`).
+    """
+    start_date = data.start_date if data.start_date is not None else trip.start_date
+    end_date = data.end_date if data.end_date is not None else trip.end_date
 
-    elif trip.start_date is None and trip.end_date is not None: 
-        trip_db = get_trip(session, trip.trip_id)
-        start_date = trip_db.start_date if trip_db.start_date is not None else None 
-        
-        
-        if start_date is not None and start_date >= trip.end_date: 
-            raise TripDateCoherence(trip.start_date, trip.end_date)
+    if start_date is not None and end_date is not None and start_date >= end_date:
+        raise TripDateCoherence(start_date, end_date)
 
 
 def get_trip(session: Session, trip_id: int) -> Trip: 

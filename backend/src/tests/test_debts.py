@@ -98,7 +98,7 @@ def session():
 @pytest.fixture
 def trip_id(session) -> int:
     """Viaje nuevo, sin pagos, con miembros Tester, Tester2 y el usuario 3."""
-    trip = create_trip(session, TripCreate(trip_name="Debts test", creator_id=TESTER, currency="EUR"))
+    trip = create_trip(session, TripCreate(trip_name="Debts test", currency="EUR"), TESTER)
     create_trip_member(session, TESTER2, trip.trip_id)
     create_trip_member(session, USER3, trip.trip_id)
     return trip.trip_id

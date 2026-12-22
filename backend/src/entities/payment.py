@@ -16,10 +16,10 @@ class Payment(Base):
     createdAt: Mapped[datetime] = mapped_column(server_default=func.now())
 
 
-    payment_user: Mapped["User"] = relationship(back_populates="payment_user", foreign_keys=[paid_by])
-    payment_creator: Mapped["User"] = relationship(back_populates="payment_creator", foreign_keys=[created_by])
+    payer: Mapped["User"] = relationship(back_populates="paid_payments", foreign_keys=[paid_by])
+    creator: Mapped["User"] = relationship(back_populates="created_payments", foreign_keys=[created_by])
 
-    payment_trip: Mapped["Trip"] = relationship(back_populates="payment_trip")
+    trip: Mapped["Trip"] = relationship(back_populates="payments")
 
     splits: Mapped[list["PaymentSplit"]] = relationship(
         back_populates="payment", 

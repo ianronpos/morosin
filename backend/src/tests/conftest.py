@@ -1,10 +1,14 @@
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
 from sqlalchemy import create_engine, text
 import pytest
 import logging
 from fastapi.testclient import TestClient
 
 from main import app
-from database import Base, get_session
+from database import get_session
 from config import DB_USER, DB_PASS, DB_HOST, TEST_DB_NAME
 from .utils import test_engine, LocalSession
 from .seed_data import seed_database, PASSWORD, TESTER_NAME
@@ -26,6 +30,17 @@ def get_session_override():
 app.dependency_overrides[get_session] = get_session_override
 
 
+ALEMBIC_INI = Path(__file__).resolve().parents[2] / "alembic.ini"
+
+
+def run_migrations():
+    """Crea las tablas con las migraciones de Alembic, igual que en producción."""
+    alembic_cfg = Config(str(ALEMBIC_INI))
+    alembic_cfg.attributes["configure_logger"] = False
+    alembic_cfg.set_main_option("sqlalchemy.url", test_engine.url.render_as_string(hide_password=False).replace("%", "%%"))
+    command.upgrade(alembic_cfg, "head")
+
+
 # Crea la BD de test desde cero al empezar y la borra al terminar
 @pytest.fixture(autouse=True, scope='session')
 def setUp_database():
@@ -36,7 +51,7 @@ def setUp_database():
         conn.execute(text(f"CREATE DATABASE `{TEST_DB_NAME}` CHARACTER SET utf8mb4"))
 
     try:
-        Base.metadata.create_all(bind=test_engine)
+        run_migrations()
         with LocalSession() as session:
             seed_database(session)
             session.commit()

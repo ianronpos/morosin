@@ -1,8 +1,8 @@
 [project]
 name = "tricount"
 version = "1.0.0"
+requires-python = ">=3.14"
 dependencies = [
-    "dotenv==0.9.9",
     "alembic==1.19.1",
     "PyMySQL==1.2.0",
     "SQLAlchemy==2.0.52",
@@ -11,8 +11,8 @@ dependencies = [
     "python-jose[cryptography]>=3.5.0",
     "python-multipart>=0.0.32",
     "bcrypt>=5.0.0",
-    "pytest>=9.1.1",
     "pydantic[email]>=2.13.5",
+    "python-dotenv>=1.2.3",
 ]
 
 [project.urls]
@@ -22,12 +22,12 @@ Repository = "https://github.com/ianronpos/tricount"
 dev = [
     "httpx2>=2.12.0",
     "faker>=40.38.0",
-
+    "pytest>=9.1.1",
 ]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-testpaths = ["src/test"]
+testpaths = ["src/tests"]
 log_file = "logs/test_run.log"
 log_file_level = "INFO"
 log_level = "INFO"

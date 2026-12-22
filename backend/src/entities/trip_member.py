@@ -11,8 +11,8 @@ class TripMember(Base):
     trip_id: Mapped[int] = mapped_column(ForeignKey("trip.trip_id", ondelete="CASCADE"))
     joinedAt: Mapped[datetime] = mapped_column(server_default=func.now())
 
-    member: Mapped["User"] = relationship(back_populates="trip_member")
-    trips: Mapped["Trip"] = relationship(back_populates="trip")
+    user: Mapped["User"] = relationship(back_populates="memberships")
+    trip: Mapped["Trip"] = relationship(back_populates="members")
 
     __table_args__ = (
         UniqueConstraint("user_id", "trip_id", name="unique_user_trip"),

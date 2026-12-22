@@ -5,28 +5,33 @@ from sqlalchemy import pool
 
 from alembic import context
 
-import sys 
-import os 
+import sys
+import os
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# Mismo sys.path que la app: los módulos se importan como `database`, `entities`...
+# (si se importaran como `src.database` habría dos Base distintos y autogenerate no
+# vería ninguna tabla)
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
 
-from src import config as conf
-from src.entities import * 
-from src.database import Base
+import config as conf
+import entities  # noqa: F401  Registra todos los modelos en Base.metadata
+from database import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
 
-#Create sqlAlchemy.url variable using local variables 
-sqlalchemy_url = f"mariadb+pymysql://{conf.DB_USER}:{conf.DB_PASS}@{conf.DB_HOST}/{conf.DB_NAME}"
-
-config.set_main_option("sqlalchemy.url", sqlalchemy_url)
+# La URL sale del .env, salvo que quien llame ya haya puesto una (p. ej. los tests,
+# que migran la BD de test). Los % se escapan porque el .ini usa interpolación.
+if not config.get_main_option("sqlalchemy.url"):
+    sqlalchemy_url = f"mariadb+pymysql://{conf.DB_USER}:{conf.DB_PASS}@{conf.DB_HOST}/{conf.DB_NAME}?charset=utf8mb4"
+    config.set_main_option("sqlalchemy.url", sqlalchemy_url.replace("%", "%%"))
 
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
-if config.config_file_name is not None:
+# Los tests lo desactivan: fileConfig deshabilita los loggers que ya existen.
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
     fileConfig(config.config_file_name)
 
 # add your model's MetaData object here

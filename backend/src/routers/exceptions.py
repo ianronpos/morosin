@@ -54,7 +54,7 @@ def create_error_handler(request: Request, exc: CreateException):
 
 def dependency_error_handler(request: Request, exc: DependencyError): 
     return JSONResponse(
-        status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+        status_code=status.HTTP_409_CONFLICT,
         content={"detail": str(exc)}
     )
 

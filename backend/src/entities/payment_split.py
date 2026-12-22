@@ -26,7 +26,7 @@ class PaymentSplit(Base):
     )
 
     payment: Mapped["Payment"] = relationship(back_populates="splits")
-    user: Mapped["User"] = relationship(back_populates="payment_split")
+    user: Mapped["User"] = relationship(back_populates="payment_splits")
 
     def __repr__(self):
         return f"PaymentSplit(payment_id={self.payment_id}, user_id={self.user_id})"

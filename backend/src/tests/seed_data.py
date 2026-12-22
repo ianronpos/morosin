@@ -26,7 +26,7 @@ Pagos
 """
 import logging
 import random
-from datetime import datetime
+from datetime import date
 
 from faker import Faker
 from sqlalchemy.orm import Session
@@ -75,15 +75,15 @@ def seed_users(session: Session, n: int = N_RANDOM_USERS) -> list[int]:
 
 def seed_default_trips(session: Session) -> list[int]:
     trips = [
-        TripCreate(trip_name="Bilbao", creator_id=TESTER, currency="EUR"),
-        TripCreate(trip_name="Sevilla", creator_id=TESTER2, currency="EUR",
-                   start_date=datetime(2027, 1, 27)),
-        TripCreate(trip_name="Interrail", creator_id=TESTER, currency="EUR",
-                   end_date=datetime(2027, 8, 15)),
-        TripCreate(trip_name="San Jose", creator_id=TESTER, currency="EUR",
-                   start_date=datetime(2025, 6, 2), end_date=datetime(2025, 6, 6)),
+        (TESTER, TripCreate(trip_name="Bilbao", currency="EUR")),
+        (TESTER2, TripCreate(trip_name="Sevilla", currency="EUR",
+                         start_date=date(2027, 1, 27))),
+        (TESTER, TripCreate(trip_name="Interrail", currency="EUR",
+                        end_date=date(2027, 8, 15))),
+        (TESTER, TripCreate(trip_name="San Jose", currency="EUR",
+                        start_date=date(2025, 6, 2), end_date=date(2025, 6, 6))),
     ]
-    trip_ids = [create_trip(session, t).trip_id for t in trips]
+    trip_ids = [create_trip(session, t, creator).trip_id for creator, t in trips]
 
     # El creador ya se añade como miembro en create_trip
     create_trip_member(session, TESTER2, trip_ids[0])
@@ -100,7 +100,7 @@ def seed_random_trips(session: Session, rng: random.Random, users: list[int],
 
     for _ in range(n):
         creator, *others = rng.sample(pool, k=rng.randint(1, 5))
-        trip = create_trip(session, TripCreate(trip_name=fake.country(), creator_id=creator, currency="EUR"))
+        trip = create_trip(session, TripCreate(trip_name=fake.country(), currency="EUR"), creator)
 
         for user in others:
             create_trip_member(session, user, trip.trip_id)

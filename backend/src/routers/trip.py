@@ -19,11 +19,8 @@ def create_trip(
         session: Session = Depends(get_session),
         user: UserLogued = Depends(get_current_user)
 ): 
-    if trip_create.creator_id != user.user_id: 
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Tienes que ser el creador del viaje a crear")
-
     try: 
-        trip = trip_crud.create_trip(session, trip_create)
+        trip = trip_crud.create_trip(session, trip_create, user.user_id)
         return trip
     except IntegrityError: 
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail={"Campos no validos"})
@@ -45,11 +42,12 @@ def get_trips(
 
 @router.patch("/update/{trip_id}", response_model=TripOut, status_code=status.HTTP_200_OK)
 def update_trip(
+    trip_id: int,
     data: TripUpdate, 
     user: UserLogued = Depends(get_current_user),
     session: Session = Depends(get_session)
 ): 
-    return trip_crud.update_trip(session, data, user.user_id)
+    return trip_crud.update_trip(session, data, user.user_id, trip_id)
 
 
 @router.delete("/delete/{trip_id}", status_code=status.HTTP_200_OK)

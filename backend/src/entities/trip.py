@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from sqlalchemy import ForeignKey, func, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
@@ -12,15 +12,15 @@ class Trip(Base):
     trip_name: Mapped[str] = mapped_column(String(255))
     creator_id: Mapped[int] = mapped_column(ForeignKey("user.user_id", ondelete="CASCADE"))
     currency: Mapped[str] = mapped_column(String(10), default='EUR')
-    start_date: Mapped[datetime] = mapped_column(server_default=None, nullable=True)
-    end_date: Mapped[datetime] = mapped_column(server_default=None, nullable=True)
+    start_date: Mapped[date | None] = mapped_column(nullable=True)
+    end_date: Mapped[date | None] = mapped_column(nullable=True)
     createdAt: Mapped[datetime] = mapped_column(server_default=func.now())
 
-    creator: Mapped["User"] = relationship(back_populates="trip")
+    creator: Mapped["User"] = relationship(back_populates="created_trips")
 
-    trip: Mapped[list["TripMember"]] = relationship(back_populates="trips")
+    members: Mapped[list["TripMember"]] = relationship(back_populates="trip")
 
-    payment_trip: Mapped[list["Payment"]] = relationship(back_populates="payment_trip")
+    payments: Mapped[list["Payment"]] = relationship(back_populates="trip")
 
     def __repr__(self):
         return (f"Trip(trip_id={self.trip_id}, tripName={self.trip_name}, creatorId={self.creator_id}, "

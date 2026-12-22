@@ -1,18 +1,18 @@
 from fastapi.testclient import TestClient
 import pytest
 import logging
-from datetime import datetime
+from datetime import date
 from schema.user_schema import UserLogin
 from schema.trip_schema import TripCreate, TripUpdate 
+from .seed_data import TESTER, TESTER2
 
 logger = logging.getLogger(__name__)
 
 @pytest.mark.parametrize(
         "create_trip, expected_status", [
-            (TripCreate(trip_name="create_test_1", creator_id=1, start_date=datetime(2026, 7, 19), end_date=datetime(2026, 7, 22)), 201),            
-            (TripCreate(trip_name="create_test_2", creator_id=8, start_date=datetime(2026, 7, 19), end_date=datetime(2026, 7, 22)), 401),
-            ({'trip_name': 'create_test_1', 'creator_id': 1, 'currency': None, 'start_date': '2026-07-19T00:00:00', 'end_date': '2026-07-01T00:00:00'}, 422), 
-            ({'trip_name': 'create_test_1', 'creator_id': 4, 'currency': None, 'start_date': '2026-07-19T00:00:00', 'end_date': '2026-07-01T00:00:00'}, 422)
+            (TripCreate(trip_name="create_test_1", start_date=date(2026, 7, 19), end_date=date(2026, 7, 22)), 201),
+            ({'trip_name': 'create_test_1', 'currency': None, 'start_date': '2026-07-19', 'end_date': '2026-07-01'}, 422),  # Fin antes del inicio
+            ({'trip_name': 'create_test_1', 'start_date': '2026-07-19', 'end_date': '2026-07-19'}, 422),                     # Mismo día
         ]
 )
 def test_create_trip(auth_user: dict, client: TestClient, create_trip: TripCreate | dict[str, str | int | None], expected_status: int):
@@ -24,6 +24,16 @@ def test_create_trip(auth_user: dict, client: TestClient, create_trip: TripCreat
     logger.info(str(trip.json()) + '\n')
 
     assert trip.status_code == expected_status
+    if expected_status == 201:
+        assert trip.json()["creator_id"] == TESTER
+
+
+def test_create_trip_ignores_creator_in_body(auth_user: dict, client: TestClient):
+    # El creador sale del token: un creator_id en el body se ignora
+    trip = client.post("/api/trip/", headers=auth_user, json={"trip_name": "ajeno", "creator_id": TESTER2})
+
+    assert trip.status_code == 201
+    assert trip.json()["creator_id"] == TESTER
 
 @pytest.mark.parametrize(
     "trip_id, expected_status", [
@@ -71,23 +81,23 @@ def test_get_trips(auth_user: dict, client: TestClient, expected_ids: list[int],
 
 
 @pytest.mark.parametrize(
-    "trip_update, expected_status",[
-        (TripUpdate(trip_id=1, trip_name="Japon2030"), 200),
-        (TripUpdate(trip_id=1, currency="USD"), 200),
-        (TripUpdate(trip_id=1, start_date=datetime(year=2026, month=6, day=15)), 200), 
-        (TripUpdate(trip_id=1, end_date=datetime(year=2026, month=7, day=1)), 200),
-        (TripUpdate(trip_id=1, trip_name="japon", currency="USD", start_date=datetime(year=2026, month=6, day=19), end_date=datetime(year=2026, month=6, day=22)), 200),
-        (TripUpdate(trip_id=2, end_date=datetime(year=2026, month=5, day=1)), 403), 
-        (TripUpdate(trip_id=3, start_date=datetime(year=2027, month=12, day=1)), 422),
-        (TripUpdate(trip_id=4, start_date=datetime(year=2026, month=1, day=1)), 422),
-        (TripUpdate(trip_id=4, end_date=datetime(year=2024, month=1, day=1)), 422),
-        (TripUpdate(trip_id=5, trip_name="Forbidden"), 403),
-        (TripUpdate(trip_id=80, trip_name="NotFund"), 404),
+    "trip_id, trip_update, expected_status",[
+        (1, TripUpdate(trip_name="Japon2030"), 200),
+        (1, TripUpdate(currency="USD"), 200),
+        (1, TripUpdate(start_date=date(2026, 6, 15)), 200), 
+        (1, TripUpdate(end_date=date(2026, 7, 1)), 200),
+        (1, TripUpdate(trip_name="japon", currency="USD", start_date=date(2026, 6, 19), end_date=date(2026, 6, 22)), 200),
+        (2, TripUpdate(end_date=date(2026, 5, 1)), 403), 
+        (3, TripUpdate(start_date=date(2027, 12, 1)), 422),
+        (4, TripUpdate(start_date=date(2026, 1, 1)), 422),
+        (4, TripUpdate(end_date=date(2024, 1, 1)), 422),
+        (5, TripUpdate(trip_name="Forbidden"), 403),
+        (80, TripUpdate(trip_name="NotFund"), 404),
     ]
 )
-def test_patch_trip(auth_user: dict, client: TestClient, trip_update: TripUpdate, expected_status: int): 
+def test_patch_trip(auth_user: dict, client: TestClient, trip_id: int, trip_update: TripUpdate, expected_status: int): 
     
-    response = client.patch(f"/api/trip/update/{trip_update.trip_id}", headers=auth_user, json=trip_update.model_dump(mode="json", exclude_unset=True))
+    response = client.patch(f"/api/trip/update/{trip_id}", headers=auth_user, json=trip_update.model_dump(mode="json", exclude_unset=True))
 
     assert response.status_code == expected_status
 

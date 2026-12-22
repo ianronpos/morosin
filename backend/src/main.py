@@ -13,13 +13,6 @@ from crud.exceptions import (
 )
 
 from routers import user, auth, exceptions, trip, trip_member, payment, payment_split
-from database import Base, engine 
-
-def createdb(): 
-    print("Create database...")
-    Base.metadata.create_all(bind=engine)
-    print("Database was succesfully created")
-
 app = FastAPI()
 
 # Global exception handler
@@ -54,5 +47,3 @@ app.include_router(payment.router)
 app.include_router(payment_split.router)
 
 
-if __name__ == '__main__': 
-    createdb()
