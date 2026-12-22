@@ -44,7 +44,7 @@ def get_trip_member(trip_id: int,
         raise InvalidCredentials()
     return trip_member_crud.get_trip_member(session, trip_id, user.user_id)
 
-@protected.delete("/delete/{trip_id}", status_code=status.HTTP_200_OK)
+@protected.delete("/delete/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_trip_member(trip_id: int, 
                        session: Session = Depends(get_session),
                        user: UserLogued = Depends(get_current_user)

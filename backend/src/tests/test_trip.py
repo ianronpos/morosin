@@ -104,7 +104,7 @@ def test_patch_trip(auth_user: dict, client: TestClient, trip_id: int, trip_upda
 
 @pytest.mark.parametrize(
     "trip_id, expected_status",[
-        (1, 200),
+        (1, 204),
         (20, 404), # Trip doesnt exist
         (7, 403) # Forbidden 
     ]
@@ -113,7 +113,7 @@ def test_patch_trip(auth_user: dict, client: TestClient, trip_id: int, trip_upda
 def test_delete_trip(auth_user: dict, client: TestClient, trip_id: int, expected_status: int): 
     response = client.delete(f"/api/trip/delete/{trip_id}", headers=auth_user)
 
-    logger.info(f"Respuesta del borrado: {response.json()}")
+    logger.info(f"Respuesta del borrado: {response.text}")
     logger.info(f"Codigo de respuesta: {response.status_code}")
 
     assert response.status_code == expected_status

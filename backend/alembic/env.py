@@ -13,7 +13,7 @@ import os
 # vería ninguna tabla)
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
 
-import config as conf
+from config import settings
 import entities  # noqa: F401  Registra todos los modelos en Base.metadata
 from database import Base
 
@@ -24,7 +24,7 @@ config = context.config
 # La URL sale del .env, salvo que quien llame ya haya puesto una (p. ej. los tests,
 # que migran la BD de test). Los % se escapan porque el .ini usa interpolación.
 if not config.get_main_option("sqlalchemy.url"):
-    sqlalchemy_url = f"mariadb+pymysql://{conf.DB_USER}:{conf.DB_PASS}@{conf.DB_HOST}/{conf.DB_NAME}?charset=utf8mb4"
+    sqlalchemy_url = f"mariadb+pymysql://{settings.DB_USER}:{settings.DB_PASS}@{settings.DB_HOST}/{settings.DB_NAME}?charset=utf8mb4"
     config.set_main_option("sqlalchemy.url", sqlalchemy_url.replace("%", "%%"))
 
 

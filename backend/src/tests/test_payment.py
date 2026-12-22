@@ -98,7 +98,7 @@ def test_get_payments(
 
 @pytest.mark.parametrize(
     "trip_id, payment_id,  expected_status", [
-        (1,1,200),
+        (1,1,204),
         (2,8,404), # Not in trip 
         (1, 52, 403), # Not the creator
         (1, 8, 404)
@@ -113,6 +113,6 @@ def test_delete_payment(
 ): 
     response = client.delete(f"/api/trip/{trip_id}/payment/{payment_id}", headers=auth_user)
 
-    logger.info(f"Test delete payment {response.json()}")
+    logger.info(f"Test delete payment {response.status_code} {response.text}")
 
     assert response.status_code == expected_status

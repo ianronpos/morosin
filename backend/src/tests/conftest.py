@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from main import app
 from database import get_session
-from config import DB_USER, DB_PASS, DB_HOST, TEST_DB_NAME
+from config import settings
 from .utils import test_engine, LocalSession
 from .seed_data import seed_database, PASSWORD, TESTER_NAME
 
@@ -41,14 +41,14 @@ def run_migrations():
     command.upgrade(alembic_cfg, "head")
 
 
-# Crea la BD de test desde cero al empezar y la borra al terminar
+# Crea la BD de test desde cero al empezar y la borra al terminar (salvo KEEP_TEST_DB)
 @pytest.fixture(autouse=True, scope='session')
 def setUp_database():
-    server_engine = create_engine(f"mariadb+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}", isolation_level="AUTOCOMMIT")
+    server_engine = create_engine(f"mariadb+pymysql://{settings.DB_USER}:{settings.DB_PASS}@{settings.DB_HOST}", isolation_level="AUTOCOMMIT")
 
     with server_engine.connect() as conn:
-        conn.execute(text(f"DROP DATABASE IF EXISTS `{TEST_DB_NAME}`"))
-        conn.execute(text(f"CREATE DATABASE `{TEST_DB_NAME}` CHARACTER SET utf8mb4"))
+        conn.execute(text(f"DROP DATABASE IF EXISTS `{settings.TEST_DB_NAME}`"))
+        conn.execute(text(f"CREATE DATABASE `{settings.TEST_DB_NAME}` CHARACTER SET utf8mb4"))
 
     try:
         run_migrations()
@@ -59,8 +59,13 @@ def setUp_database():
         yield
     finally:
         test_engine.dispose()
-        with server_engine.connect() as conn:
-            conn.execute(text(f"DROP DATABASE IF EXISTS `{TEST_DB_NAME}`"))
+        # KEEP_TEST_DB=1 uv run pytest -> no la borra, para poder revisarla.
+        # La siguiente ejecución la borra y la vuelve a crear igualmente.
+        if settings.KEEP_TEST_DB:
+            logger.info("KEEP_TEST_DB activo: la BD %s no se borra", settings.TEST_DB_NAME)
+        else:
+            with server_engine.connect() as conn:
+                conn.execute(text(f"DROP DATABASE IF EXISTS `{settings.TEST_DB_NAME}`"))
         server_engine.dispose()
 
 

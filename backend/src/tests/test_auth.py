@@ -9,10 +9,10 @@ from datetime import timedelta
 import logging
 
 from fastapi.testclient import TestClient
-from jose import jwt
+import jwt
 import pytest
 
-from config import SECRET_KEY, ALGORITHM
+from config import settings
 from routers.auth import create_access_token
 from .seed_data import PASSWORD, TESTER
 
@@ -42,7 +42,7 @@ def test_login(client: TestClient, credentials: dict):
     assert body["token_type"] == "bearer"
 
     # The token belongs to Tester
-    payload = jwt.decode(body["access_token"], SECRET_KEY, algorithms=[ALGORITHM])
+    payload = jwt.decode(body["access_token"], settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
     assert payload["sub"] == TESTER_NAME
     assert payload["id"] == TESTER
     assert "exp" in payload
@@ -122,9 +122,9 @@ def test_expired_token(client: TestClient):
         {"Authorization": "Token no valido"},                       # Esquema incorrecto
         {"Authorization": "Bearer"},                                # Sin token
         {"Authorization": "Bearer esto.no.es.un.jwt"},              # Token mal formado
-        bearer(jwt.encode({"sub": TESTER_NAME, "id": TESTER}, "otra_clave", algorithm=ALGORITHM)),  # Firma incorrecta
-        bearer(jwt.encode({"sub": TESTER_NAME}, SECRET_KEY, algorithm=ALGORITHM)),  # Sin id
-        bearer(jwt.encode({"id": TESTER}, SECRET_KEY, algorithm=ALGORITHM)),        # Sin sub
+        bearer(jwt.encode({"sub": TESTER_NAME, "id": TESTER}, "otra_clave_distinta_de_la_secret_key_real", algorithm=settings.ALGORITHM)),  # Firma incorrecta
+        bearer(jwt.encode({"sub": TESTER_NAME}, settings.SECRET_KEY, algorithm=settings.ALGORITHM)),  # Sin id
+        bearer(jwt.encode({"id": TESTER}, settings.SECRET_KEY, algorithm=settings.ALGORITHM)),        # Sin sub
     ]
 )
 def test_invalid_token(client: TestClient, headers: dict):

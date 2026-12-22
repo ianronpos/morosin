@@ -64,9 +64,6 @@ def get_trip(session: Session, trip_id: int) -> Trip:
 def get_trips(session: Session, user: UserLogued) -> list[Trip]: 
     trip_ids = session.execute(select(Trip).join(TripMember).where(TripMember.user_id==user.user_id)).scalars().all()
 
-    if trip_ids == []: 
-        raise HaveNoTrips(user)
-
     return trip_ids
 
 def delete_trip(session: Session, trip_id: int, user_id: int):     

@@ -1,15 +1,16 @@
 from fastapi import APIRouter, status, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from config import SECRET_KEY, ALGORITHM
 import bcrypt
+from sqlalchemy.orm import Session
+from datetime import timedelta, datetime, timezone 
+import jwt 
+import logging
+
+from config import settings
+from crud import user_crud
 from schema.token_schema import Token
 from schema.user_schema import UserLogin, UserLogued
 from database import get_session
-from sqlalchemy.orm import Session
-from crud import user_crud
-from datetime import timedelta, datetime
-from jose import jwt, JWTError
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -84,14 +85,14 @@ def login_for_access_token(
 
 def create_access_token(username: str, user_id: int, expires_delta: timedelta) -> str: 
     encode = {'sub': username, 'id': user_id }
-    expires = datetime.now() + expires_delta
+    expires = datetime.now(timezone.utc) + expires_delta
     encode.update({'exp': expires})
-    return jwt.encode(encode, SECRET_KEY, algorithm=ALGORITHM)
+    return jwt.encode(encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 
 def get_current_user(token: str = Depends(oauth2_scheme)): 
     try: 
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
         username: str = payload.get('sub')
         user_id: int = payload.get('id')
 
@@ -99,6 +100,6 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
                                 detail="No se puede validar el usuario")
         return UserLogued(user_name=username, user_id=user_id)
-    except JWTError: 
+    except jwt.InvalidTokenError: 
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, 
                             detail="No se puede validar el usuario")

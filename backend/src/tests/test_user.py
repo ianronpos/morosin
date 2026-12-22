@@ -1,6 +1,7 @@
 import pytest
 import logging
-from schema.user_schema import CreateUserRequest, UserUpdate
+from schema.user_schema import CreateUserRequest
+from .seed_data import PASSWORD, TESTER, TESTER2, TESTER_NAME
 
 logger = logging.getLogger(__name__)
 
@@ -18,19 +19,50 @@ def test_create(client, user: CreateUserRequest, expected_response: int):
     logger.info(reponse.json())
     assert reponse.status_code == expected_response
 
-@pytest.mark.parametrize("update_payload, expected_status",[
-    (UserUpdate(user_name="TesterUpdate"), 200),
-    (UserUpdate(user_name="Tester2"), 409), 
-    (UserUpdate(email="Tester2@gmail.com"), 409)
+UPDATE_URL = "/api/user/me"
+
+
+@pytest.mark.parametrize("update_payload, expected_status", [
+    ({"current_password": PASSWORD, "user_name": "TesterUpdate"}, 200),
+    ({"current_password": PASSWORD, "user_name": "Tester2"}, 409),            # user_name ya en uso
+    ({"current_password": PASSWORD, "email": "Tester2@gmail.com"}, 409),      # email ya en uso
+    ({"current_password": "contraseña_mala", "user_name": "Hacker"}, 403),    # contraseña actual incorrecta
+    ({"current_password": "contraseña_mala", "email": "hacker@gmail.com"}, 403),
+    ({"user_name": "SinPassword"}, 422),                                      # falta current_password
+    ({"current_password": PASSWORD}, 422),                                    # nada que cambiar
+    ({"current_password": PASSWORD, "password": "corta"}, 422),               # nueva contraseña < 10
 ])
-def test_invalid_update(auth_user, client, update_payload: UserUpdate, expected_status: int): 
-    # Try update user 
-    user_update = update_payload.model_dump()
+def test_update(auth_user, client, update_payload: dict, expected_status: int):
+    response = client.patch(UPDATE_URL, json=update_payload, headers=auth_user)
 
-    update_response = client.patch("/api/user/", 
-                                   json=user_update,
-                                   headers=auth_user
-                                   )
+    logger.info(response.json())
+    assert response.status_code == expected_status
 
-    logger.info(update_response.json())
-    assert update_response.status_code == expected_status
+
+def test_update_without_token(client):
+    response = client.patch(UPDATE_URL, json={"current_password": PASSWORD, "user_name": "SinToken"})
+
+    assert response.status_code == 401
+
+
+def test_update_ignores_user_id_in_body(auth_user, client):
+    # El usuario a modificar sale del token: un user_id en el body no cambia a otro usuario
+    response = client.patch(UPDATE_URL, headers=auth_user,
+                            json={"current_password": PASSWORD, "user_id": TESTER2, "user_name": "NoSoyTester2"})
+
+    assert response.status_code == 200
+    assert response.json()["user_id"] == TESTER
+
+
+def test_update_password(auth_user, shared_client):
+    new_password = "nueva_contraseña_123"
+
+    response = shared_client.patch(UPDATE_URL, headers=auth_user,
+                                   json={"current_password": PASSWORD, "password": new_password})
+    assert response.status_code == 200
+
+    # La nueva entra y la antigua ya no
+    new_login = shared_client.post("/api/auth/login", json={"user_name": TESTER_NAME, "password": new_password})
+    old_login = shared_client.post("/api/auth/login", json={"user_name": TESTER_NAME, "password": PASSWORD})
+    assert new_login.status_code == 200
+    assert old_login.status_code == 401

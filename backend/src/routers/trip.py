@@ -50,7 +50,7 @@ def update_trip(
     return trip_crud.update_trip(session, data, user.user_id, trip_id)
 
 
-@router.delete("/delete/{trip_id}", status_code=status.HTTP_200_OK)
+@router.delete("/delete/{trip_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_trip(
     trip_id: int, 
     user: UserLogued = Depends(get_current_user),

@@ -60,7 +60,7 @@ def get_payments(
     logger.info(f"User: {user.user_id} is getting all payments from trip {trip_id}")
     return payment.get_by_trip(session, trip_id)
 
-@router.delete("/trip/{trip_id}/payment/{payment_id}",  status_code=status.HTTP_200_OK)
+@router.delete("/trip/{trip_id}/payment/{payment_id}",  status_code=status.HTTP_204_NO_CONTENT)
 def delete_payment( 
     trip_id: int, 
     payment_id: int, 

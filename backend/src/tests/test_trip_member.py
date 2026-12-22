@@ -49,7 +49,7 @@ def test_get_all_trip_member(auth_user: dict, client: TestClient, trip_id: int, 
 
 @pytest.mark.parametrize(
     "trip_id, expected_status", [
-        (1,200), 
+        (1,204), 
         (6,404), 
         (1000, 404)
     ]

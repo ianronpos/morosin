@@ -1,13 +1,13 @@
 from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from config import DB_USER, DB_PASS, DB_HOST, DB_NAME
+from config import settings
 
 class Base(DeclarativeBase): 
     pass 
 
 
-engine = create_engine(f"mariadb+pymysql://{DB_USER}:{DB_PASS}@{DB_HOST}/{DB_NAME}?charset=utf8mb4", echo=True)
+engine = create_engine(f"mariadb+pymysql://{settings.DB_USER}:{settings.DB_PASS}@{settings.DB_HOST}/{settings.DB_NAME}?charset=utf8mb4", echo=True)
 LocalSession = sessionmaker(autoflush=False, bind=engine)
 
 def get_session(): 

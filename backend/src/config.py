@@ -1,12 +1,24 @@
-from dotenv import load_dotenv
-import os
+from pathlib import Path
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
-load_dotenv()
+# .env de la carpeta backend/, se ejecute desde donde se ejecute
+ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 
-DB_USER = os.getenv("DB_USER")
-DB_PASS = os.getenv("DB_PASS")
-DB_HOST = os.getenv("DB_HOST")
-DB_NAME = os.getenv("DB_NAME")
-SECRET_KEY = os.getenv("SECRET_KEY")
-ALGORITHM = os.getenv("ALGORITHM")
-TEST_DB_NAME = os.getenv("TEST_DB_NAME", "morosin_test")
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=ENV_FILE, extra="ignore")
+
+    # Obligatorias: si falta alguna, la app no arranca y dice cuál
+    DB_USER: str
+    DB_PASS: str
+    DB_HOST: str
+    DB_NAME: str
+    SECRET_KEY: str
+
+    # Con valor por defecto
+    ALGORITHM: str = "HS256"
+    TEST_DB_NAME: str = "morosin_test"
+    KEEP_TEST_DB: bool = False
+
+
+settings = Settings()

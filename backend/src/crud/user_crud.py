@@ -43,17 +43,18 @@ def get_user(session: Session, email: str | None = None, user_name: str | None =
     else:
         return user
 
-def update_user(session: Session, data: UserUpdate) -> User: 
-    values = data.model_dump(exclude_none=True)
+def update_user(session: Session, data: UserUpdate, user_id: int) -> User: 
+    # current_password solo sirve para autorizar el cambio, no se guarda
+    values = data.model_dump(exclude_none=True, exclude={"current_password"})
     if not values: 
         return
 
     #Get user data
-    user = session.get(User, data.user_id)
+    user = session.get(User, user_id)
 
     # Check user is found
     if user is None: 
-        raise UserNotFound(data.user_id)
+        raise UserNotFound(user_id)
 
     # Modify selected fields
     for name, value in values.items(): 
